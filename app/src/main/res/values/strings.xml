@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EsteemWorks</string>
+    <string name="title">Apps</string>
+    <string name="on_this_tv">On this TV</string>
+    <string name="available">Available</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="settings">Settings</string>
+</resources>

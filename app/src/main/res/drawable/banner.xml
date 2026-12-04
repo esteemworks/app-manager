@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV banner, 320 x 180: the quiet tile grid of the app's background with four tiles in Ember.
+     No wordmark: the family appears on the About page, never on the icon (STANDARD section 10). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#16151A" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#00000000" android:strokeColor="#14FFFFFF" android:strokeWidth="1.5"
+        android:pathData="M18,-14h28a8,8 0,0 1,8 8v28a8,8 0,0 1,-8 8h-28a8,8 0,0 1,-8 -8v-28a8,8 0,0 1,8 -8z
+        M262,128h28a8,8 0,0 1,8 8v28a8,8 0,0 1,-8 8h-28a8,8 0,0 1,-8 -8v-28a8,8 0,0 1,8 -8z
+        M262,-14h28a8,8 0,0 1,8 8v28a8,8 0,0 1,-8 8h-28a8,8 0,0 1,-8 -8v-28a8,8 0,0 1,8 -8z
+        M18,128h28a8,8 0,0 1,8 8v28a8,8 0,0 1,-8 8h-28a8,8 0,0 1,-8 -8v-28a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#FF8C4A" android:pathData="M128,48h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#D9530B" android:pathData="M170,48h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#D9530B" android:pathData="M128,94h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF8C4A" android:strokeWidth="3"
+        android:pathData="M171.5,95.5h19a6.5,6.5 0,0 1,6.5 6.5v19a6.5,6.5 0,0 1,-6.5 6.5h-19a6.5,6.5 0,0 1,-6.5 -6.5v-19a6.5,6.5 0,0 1,6.5 -6.5z" />
+</vector>
