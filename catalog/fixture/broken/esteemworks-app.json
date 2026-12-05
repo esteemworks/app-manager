@@ -1,0 +1,1 @@
+{"schema":1,"id":"broken","name":"Broken","summary":"x","builds":[{"os":"android","tags":["android-tv"],"android":{"package":"com.example.broken","versionCode":1,"certificateSha256":"00","files":[]}}]}

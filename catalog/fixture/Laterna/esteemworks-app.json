@@ -1,0 +1,4 @@
+{"schema":1,"id":"laterna","name":{"en":"Laterna","de":"Laterna"},"summary":{"en":"YouTube for the TV in the family's look","de":"YouTube für den Fernseher im Look der Familie"},
+ "version":"32.87.1","prerelease":false,"notes":{"en":"Calmer colors."},"repository":"esteemworks/Laterna",
+ "builds":[{"os":"android","tags":["android-tv","google-tv","smart-fridge"],"android":{"package":"io.github.esteemworks.laterna","versionCode":247701,"minSdk":21,"certificateSha256":"026542a5379e7d654f076c8a44433ff80484947aeeb0a8581ee2b5bf82d154bc","replaces":[],"banner":"banner.png",
+   "files":[{"abi":"armeabi-v7a","asset":"Laterna-32.87.1-armeabi-v7a.apk","sha256":"1111111111111111111111111111111111111111111111111111111111111111"},{"abi":"arm64-v8a","asset":"Laterna-32.87.1-arm64-v8a.apk","sha256":"1111111111111111111111111111111111111111111111111111111111111111"}]}}]}

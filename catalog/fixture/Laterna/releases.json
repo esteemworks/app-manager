@@ -1,0 +1,10 @@
+[
+ {"tag_name":"v32.88.0-beta.1","prerelease":true,"draft":false,"published_at":"2026-12-04T10:00:00Z","html_url":"https://github.com/esteemworks/Laterna/releases/tag/v32.88.0-beta.1",
+  "assets":[{"name":"esteemworks-app.json","url":"x","browser_download_url":"https://github.com/esteemworks/Laterna/releases/download/v32.88.0-beta.1/esteemworks-app.json"},
+            {"name":"Laterna-32.88.0-beta.1-armeabi-v7a.apk","size":30000000,"url":"x","browser_download_url":"https://github.com/esteemworks/Laterna/releases/download/v32.88.0-beta.1/Laterna-32.88.0-beta.1-armeabi-v7a.apk"}]},
+ {"tag_name":"v32.87.1","prerelease":false,"draft":false,"published_at":"2026-12-01T10:00:00Z","html_url":"https://github.com/esteemworks/Laterna/releases/tag/v32.87.1",
+  "assets":[{"name":"esteemworks-app.json","url":"x","browser_download_url":"https://github.com/esteemworks/Laterna/releases/download/v32.87.1/esteemworks-app.json"},
+            {"name":"Laterna-32.87.1-armeabi-v7a.apk","size":29000000,"url":"x","browser_download_url":"https://github.com/esteemworks/Laterna/releases/download/v32.87.1/Laterna-32.87.1-armeabi-v7a.apk"},
+            {"name":"Laterna-32.87.1-arm64-v8a.apk","size":31000000,"url":"x","browser_download_url":"https://github.com/esteemworks/Laterna/releases/download/v32.87.1/Laterna-32.87.1-arm64-v8a.apk"},
+            {"name":"banner.png","size":20000,"url":"x","browser_download_url":"https://github.com/esteemworks/Laterna/releases/download/v32.87.1/banner.png"}]}
+]

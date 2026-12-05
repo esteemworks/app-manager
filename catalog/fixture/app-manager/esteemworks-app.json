@@ -1,0 +1,2 @@
+{"schema":1,"id":"app-manager","name":{"en":"EsteemWorks"},"summary":{"en":"Installs and updates the family's apps","de":"Installiert und aktualisiert die Apps der Familie"},"version":"0.1.0",
+ "builds":[{"os":"android","tags":["android-tv","google-tv"],"android":{"package":"io.github.esteemworks.apps","versionCode":1,"minSdk":28,"certificateSha256":"1111111111111111111111111111111111111111111111111111111111111111","files":[{"abi":"universal","asset":"EsteemWorks-0.1.0.apk","sha256":"1111111111111111111111111111111111111111111111111111111111111111"}]}}]}

@@ -1,0 +1,50 @@
+# The family catalog (STANDARD section 11). Belongs in the website's repository as .github/workflows/catalog.yml,
+# next to a copy of build_catalog.py under tools/. It rebuilds catalog/ every hour and on demand, and commits only
+# when something changed, so GitHub Pages serves it under esteemworks.github.io/catalog/.
+#
+# Hourly instead of a signal from every app's release: a release workflow could only start this one with a token
+# that reaches across repositories, and that token would have to live in every app. An hour's delay costs nothing.
+name: Catalog
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/build_catalog.py --org esteemworks --out catalog
+
+      - name: Commit if changed
+        run: |
+          # The time stamp changes on every run; only a change in the apps is worth a commit.
+          changed=0
+          for f in catalog/android.json catalog/windows.json catalog/index.json; do
+            if ! git show "HEAD:$f" >/dev/null 2>&1; then changed=1; continue; fi
+            if ! diff -q <(git show "HEAD:$f" | jq 'del(.generated)') <(jq 'del(.generated)' "$f") >/dev/null; then changed=1; fi
+          done
+          if [[ $changed == 0 ]]; then
+            git checkout -- catalog
+            echo "Catalog unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog
+          git commit -m "Catalog: $(jq '.apps | length' catalog/android.json) apps for Android"
+          git push
