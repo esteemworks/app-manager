@@ -108,6 +108,12 @@ class AppsActivity : Activity() {
         }
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == Installer.REQUEST_REMOVE) Installer.removed(this)
+    }
+
     override fun onPause() {
         Installer.visible = false
         Installer.unlisten(changed)
@@ -331,11 +337,10 @@ class AppsActivity : Activity() {
     private fun stateText(entry: Entry): String = when (entry.state) {
         State.UP_TO_DATE -> getString(R.string.state_up_to_date)
         State.UPDATE_READY -> getString(R.string.state_update, entry.release?.version)
-        State.NOT_INSTALLED -> getString(R.string.state_version, entry.release?.version)
+        State.NOT_INSTALLED, State.HIDDEN_COPY -> getString(R.string.state_version, entry.release?.version)
         State.OTHER_SOURCE -> getString(R.string.state_other)
         State.OLD_ID -> getString(R.string.state_old)
         State.NOT_FOR_THIS_DEVICE -> getString(R.string.state_not_here)
-        State.OTHER_PROFILE -> getString(R.string.state_other_profile)
     }
 
     private fun progressText(id: String): String? = when (val p = Installer.progress(id)) {
@@ -468,13 +473,13 @@ class AppsActivity : Activity() {
             State.OTHER_SOURCE -> hint(getString(R.string.hint_other))
             State.OLD_ID -> hint(getString(R.string.hint_old))
             State.NOT_FOR_THIS_DEVICE -> hint(getString(R.string.hint_not_here, Device.describe(this)))
-            State.OTHER_PROFILE -> hint(getString(R.string.hint_other_profile))
+            State.HIDDEN_COPY -> hint(getString(R.string.hint_hidden))
             else -> Unit
         }
         val pkg = entry.installed?.packageName
         var top = 32
         val primary: Int? = when (entry.state) {
-            State.NOT_INSTALLED -> R.string.action_install
+            State.NOT_INSTALLED, State.HIDDEN_COPY -> R.string.action_install
             State.UPDATE_READY -> R.string.action_update
             State.OTHER_SOURCE -> R.string.action_reinstall
             State.OLD_ID -> R.string.action_move
@@ -493,7 +498,7 @@ class AppsActivity : Activity() {
                 }
             }, top) {
                 if (Installer.busy(id)) { Installer.askAgain(this, id); return@row }
-                if (entry.state == State.OTHER_SOURCE) start(entry, reinstall = true) else start(entry)
+                start(entry, reinstall = entry.state == State.OTHER_SOURCE || entry.state == State.HIDDEN_COPY)
             }
             top = 12
         }

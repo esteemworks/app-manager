@@ -172,14 +172,50 @@ object Installer {
     fun uninstall(context: Context, id: String, pkg: String) = remove(context, id, pkg, KIND_UNINSTALL)
 
     /**
-     * For an app from another source: removes it, and installs the family's build once Android reports it gone.
-     * Its settings go with it; the app's page says so before. The plan rides in Android's answer itself, so a
-     * removal that never finishes leaves nothing behind that could bring the app back later.
+     * For an app from another source or a hidden copy: removes it for every user on the TV, with Android's own
+     * question, and installs the family's build once it is gone. Android allows one key per app on a TV, so a copy
+     * left for another user (one the TV does not show, say) would block the install; this user cannot reach it, but
+     * Android's uninstaller can. Its settings go with it; the app's page says so before.
      */
-    fun reinstall(context: Context, entry: Entry) {
-        val pkg = entry.installed?.packageName ?: return install(context, entry)
-        remove(context, entry.app.id, pkg, KIND_REINSTALL)
+    fun reinstall(activity: Activity, entry: Entry) {
+        val pkg = entry.installed?.packageName ?: entry.hiddenPackage ?: return install(activity, entry)
+        val id = entry.app.id
+        if (!begin(id, Progress.Removing)) return
+        removing = id
+        try {
+            @Suppress("DEPRECATION")
+            activity.startActivityForResult(
+                Intent(Intent.ACTION_UNINSTALL_PACKAGE, Uri.parse("package:$pkg"))
+                    .putExtra(EXTRA_ALL_USERS, true)
+                    .putExtra(Intent.EXTRA_RETURN_RESULT, true),
+                REQUEST_REMOVE,
+            )
+        } catch (e: Exception) {
+            // A TV without Android's uninstaller page: removed for this user, as before.
+            removing = null
+            done(id, null)
+            remove(activity, id, pkg, KIND_REINSTALL)
+        }
     }
+
+    /**
+     * Back from Android's uninstaller: installs the family's build if the copy is gone. What is on the device
+     * decides, not the answer's code, which TVs fill in differently.
+     */
+    fun removed(context: Context) {
+        val id = removing ?: return
+        removing = null
+        done(id, null)
+        val app = CatalogStore.cached(context)?.apps?.firstOrNull { it.id == id } ?: return
+        val entry = Installed.entry(context, app)
+        if (entry.state == State.NOT_INSTALLED) install(context, entry)
+    }
+
+    /** The app whose removal for every user is under way in Android's uninstaller; null when none. */
+    @Volatile private var removing: String? = null
+    const val REQUEST_REMOVE = 41
+    /** Intent.EXTRA_UNINSTALL_ALL_USERS, which the SDK keeps hidden; Android's uninstaller reads it. */
+    private const val EXTRA_ALL_USERS = "android.intent.extra.UNINSTALL_ALL_USERS"
 
     private fun remove(context: Context, id: String, pkg: String, kind: String) {
         if (!begin(id, Progress.Removing)) return

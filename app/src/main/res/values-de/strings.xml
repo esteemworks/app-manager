@@ -28,7 +28,6 @@
     <string name="state_version_pre">Version %s (Vorabversion)</string>
     <string name="state_other">Aus anderer Quelle</string>
     <string name="state_old">Ältere Fassung</string>
-    <string name="state_other_profile">In anderem Profil</string>
     <string name="state_not_here">Nicht für dieses Gerät</string>
     <string name="badge_update">Update</string>
     <string name="badge_pre">Vorabversion</string>
@@ -52,7 +51,7 @@
     <string name="no_notes">Zu dieser Version gibt es keine Notizen.</string>
 
     <string name="hint_other">Diese Fassung stammt aus einer anderen Quelle und ist mit einem anderen Schlüssel signiert, deshalb lassen sich Updates nicht darüber installieren. Neu installieren ersetzt sie durch die der Familie; ihre Einstellungen gehen dabei verloren.</string>
-    <string name="hint_other_profile">Diese App ist auf dem Fernseher in einem anderen Profil installiert, mit einem anderen Schlüssel signiert. Android erlaubt pro App nur einen Schlüssel je Fernseher, deshalb lässt sie sich hier erst installieren, wenn sie dort entfernt ist: zum anderen Profil wechseln und sie unter Einstellungen, Apps deinstallieren.</string>
+    <string name="hint_hidden">Auf dem Fernseher liegt noch eine ältere Fassung dieser App, die man nicht sieht, etwa von einem Test. Installieren entfernt sie zuerst: Android fragt einmal, ob sie für alle Nutzer deinstalliert werden soll.</string>
     <string name="hint_old">Das ist die App unter ihrem alten Namen. Die neue Fassung wird daneben installiert, danach kann die alte gehen.</string>
     <string name="hint_not_here">Für dieses Gerät gibt es keine passende Fassung: %s.</string>
 
@@ -80,6 +79,6 @@
     <string name="failed_hash">Der Download passt nicht zu seiner Version. Es wurde nichts installiert.</string>
     <string name="failed_package">Der Download ist nicht die App, die er sein soll. Es wurde nichts installiert.</string>
     <string name="failed_key">Der Download ist mit einem anderen Schlüssel signiert. Es wurde nichts installiert.</string>
-    <string name="failed_conflict">Auf dem Fernseher ist schon eine Fassung dieser App mit einem anderen Schlüssel, vielleicht in einem anderen Profil. Sobald sie entfernt ist, lässt sich die App installieren.</string>
+    <string name="failed_conflict">Auf dem Fernseher ist noch eine andere Fassung dieser App, mit einem anderen Schlüssel signiert. Wer sie unter Einstellungen, Apps deinstalliert, kann die App installieren.</string>
     <string name="failed_android">Android hat es nicht getan. %s</string>
 </resources>

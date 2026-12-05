@@ -5,8 +5,9 @@ release and of its `esteemworks-app.json`.
 
 ## 0.1.2 (2026-12-06)
 
-- An app that is on the TV in another profile with another key now says so and how to remove it, instead of offering an install that Android refuses
-- When Android refuses an install because another copy with another key is on the TV, it says so in words
+- Installs an app even when an older copy with another key is still on the TV where it cannot be seen (for a hidden user, say): it is removed first, with Android's question, instead of the install failing
+- "Reinstall from EsteemWorks" removes a copy for every user, so a copy left elsewhere on the TV no longer blocks it
+- When Android still refuses an install for a copy with another key, it says so in words
 
 ## 0.1.1 (2026-12-05)
 
