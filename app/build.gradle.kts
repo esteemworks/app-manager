@@ -22,8 +22,8 @@ android {
         // Silent updates need the updated app and the manager to target a recent API (Android 14 asks for 31,
         // Android 15 for 33). 34 like TV Home and Laterna.
         targetSdk = 34
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.1.2"
     }
 
     signingConfigs {

@@ -1,6 +1,7 @@
 package io.github.esteemworks.apps
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build as Os
@@ -25,6 +26,12 @@ enum class State {
 
     /** In the catalog, but no build fits this device. */
     NOT_FOR_THIS_DEVICE,
+
+    /**
+     * Not installed in this profile, but on the TV for another profile, signed with another key. Android allows one
+     * key per app on a TV, so it does not install here until that copy is gone, and this profile cannot remove it.
+     */
+    OTHER_PROFILE,
 }
 
 /** One app of the catalog together with what is on the device. */
@@ -69,11 +76,15 @@ object Installed {
         val oldIds = (build?.replaces.orEmpty() + everyBuild.flatMap { it.replaces }).distinct() - packages.toSet()
         val own = packages.firstNotNullOfOrNull { info(pm, it) }
         val old = oldIds.firstNotNullOfOrNull { info(pm, it) }
+        // A copy for another profile is invisible to the plain lookup; found on a TCL whose second profile had a
+        // debug build, where the install here failed with Android's INSTALL_FAILED_UPDATE_INCOMPATIBLE.
+        val elsewhere = if (own == null && build != null) packages.firstNotNullOfOrNull { otherProfile(pm, it) } else null
         val state = when {
             own != null && build != null && build.certificateSha256 !in certs(own) -> State.OTHER_SOURCE
             own != null && build != null && own.longVersionCode < build.versionCode -> State.UPDATE_READY
             own != null -> State.UP_TO_DATE
             build == null -> State.NOT_FOR_THIS_DEVICE
+            elsewhere != null && build.certificateSha256 !in certs(elsewhere) -> State.OTHER_PROFILE
             old != null -> State.OLD_ID
             else -> State.NOT_INSTALLED
         }
@@ -85,6 +96,15 @@ object Installed {
     @Suppress("DEPRECATION")
     private fun info(pm: PackageManager, pkg: String): PackageInfo? = try {
         pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES)
+    } catch (e: PackageManager.NameNotFoundException) {
+        null
+    }
+
+    /** The package when it is on the TV but not installed in this profile (for another profile, or kept by Android). */
+    @Suppress("DEPRECATION")
+    private fun otherProfile(pm: PackageManager, pkg: String): PackageInfo? = try {
+        pm.getPackageInfo(pkg, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.MATCH_UNINSTALLED_PACKAGES)
+            .takeIf { (it.applicationInfo?.flags ?: 0) and ApplicationInfo.FLAG_INSTALLED == 0 }
     } catch (e: PackageManager.NameNotFoundException) {
         null
     }

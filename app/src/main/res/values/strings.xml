@@ -30,6 +30,7 @@
     <string name="state_other">From another source</string>
     <string name="state_old">Older version</string>
     <string name="state_not_here">Not for this device</string>
+    <string name="state_other_profile">In another profile</string>
     <string name="badge_update">Update</string>
     <string name="badge_pre">Pre-release</string>
 
@@ -53,6 +54,7 @@
 
     <string name="hint_other">This copy comes from another source and is signed with another key, so updates cannot go on top of it. Reinstalling replaces it with the family\'s own; its settings are lost.</string>
     <string name="hint_old">This is the app under its old name. The new version installs beside it; after that, the old one can go.</string>
+    <string name="hint_other_profile">This app is on this TV in another profile, signed with another key. Android allows only one key per app on a TV, so it cannot be installed here until it is removed there: switch to that profile and uninstall it under Settings, Apps.</string>
     <string name="hint_not_here">No build of this app fits this device: %s.</string>
 
     <string name="settings_auto">Install updates automatically</string>
@@ -79,5 +81,6 @@
     <string name="failed_hash">The download did not match its release. Nothing was installed.</string>
     <string name="failed_package">The download is not the app it should be. Nothing was installed.</string>
     <string name="failed_key">The download is signed with another key. Nothing was installed.</string>
+    <string name="failed_conflict">A copy of this app with another key is already on this TV, perhaps in another profile. Once it is removed, the app installs.</string>
     <string name="failed_android">Android did not do it. %s</string>
 </resources>

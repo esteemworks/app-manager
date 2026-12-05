@@ -335,6 +335,7 @@ class AppsActivity : Activity() {
         State.OTHER_SOURCE -> getString(R.string.state_other)
         State.OLD_ID -> getString(R.string.state_old)
         State.NOT_FOR_THIS_DEVICE -> getString(R.string.state_not_here)
+        State.OTHER_PROFILE -> getString(R.string.state_other_profile)
     }
 
     private fun progressText(id: String): String? = when (val p = Installer.progress(id)) {
@@ -467,6 +468,7 @@ class AppsActivity : Activity() {
             State.OTHER_SOURCE -> hint(getString(R.string.hint_other))
             State.OLD_ID -> hint(getString(R.string.hint_old))
             State.NOT_FOR_THIS_DEVICE -> hint(getString(R.string.hint_not_here, Device.describe(this)))
+            State.OTHER_PROFILE -> hint(getString(R.string.hint_other_profile))
             else -> Unit
         }
         val pkg = entry.installed?.packageName

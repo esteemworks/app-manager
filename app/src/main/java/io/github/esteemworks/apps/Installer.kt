@@ -244,6 +244,8 @@ object Installer {
                 }
             }
             PackageInstaller.STATUS_FAILURE_ABORTED -> done(id, null)
+            // Another copy with another key is on the TV, often in another profile: said in words, not in Android's.
+            PackageInstaller.STATUS_FAILURE_CONFLICT -> done(id, Progress.Failed(context.getString(R.string.failed_conflict)))
             else -> {
                 val said = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
                 done(id, Progress.Failed(context.getString(R.string.failed_android, said ?: "")))

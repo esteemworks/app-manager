@@ -3,6 +3,11 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
+## 0.1.2 (2026-12-06)
+
+- An app that is on the TV in another profile with another key now says so and how to remove it, instead of offering an install that Android refuses
+- When Android refuses an install because another copy with another key is on the TV, it says so in words
+
 ## 0.1.1 (2026-12-05)
 
 - An Android TV with the old home screen (such as a Grundig with Android 11) is no longer taken for a Google TV
