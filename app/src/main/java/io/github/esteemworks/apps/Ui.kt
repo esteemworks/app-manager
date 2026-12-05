@@ -236,7 +236,10 @@ class NameBanner(private val name: String, private val typeface: Typeface) : Dra
         paint.shader = LinearGradient(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat(), Look.TONE, Look.FILL, Shader.TileMode.CLAMP)
         canvas.drawRect(b, paint)
         words.typeface = typeface
+        // As large as a quarter of the height allows, and never wider than the banner with a margin.
         words.textSize = b.height() * 0.24f
+        val wide = words.measureText(name)
+        if (wide > b.width() * 0.84f) words.textSize *= b.width() * 0.84f / wide
         canvas.drawText(name, b.exactCenterX(), b.exactCenterY() - (words.ascent() + words.descent()) / 2, words)
     }
 

@@ -21,7 +21,7 @@
               "versionCode": 46,
               "minSdk": 28,
               "certificateSha256": "6a1b667b4ec059291f323f4595b5378cd0b202be12fe603db4c198c880e29794",
-              "replaces": [],
+              "replaces": ["local.tvhome"],
               "files": [ { "abi": "universal", "url": "https://github.com/esteemworks/andito/releases/download/v0.21.0/Andito-0.21.0.apk", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "size": 4200000 } ]
             }
           ]
