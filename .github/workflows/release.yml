@@ -20,7 +20,7 @@ concurrency:
 env:
   # SHA-256 of the manager's signing certificate (CN=EsteemWorks Apps). Empty until the key exists
   # (tools/new-release-key.ps1); until then every run stops at the check below. A build signed with any other key fails.
-  CERT_SHA256: ""
+  CERT_SHA256: e935c07eec4d13b6882dc5a45ece89a79dbd16cdb233fc4d832ee8f079312690
   # The tags of section 11 this build was tried on. The repository's topics should carry the same.
   TAGS: android-tv google-tv
 
