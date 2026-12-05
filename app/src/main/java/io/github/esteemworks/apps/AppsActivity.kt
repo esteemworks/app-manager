@@ -44,13 +44,17 @@ class AppsActivity : Activity() {
     private var focusedTile: String? = null
     private var notesShown = false
 
-    /** The app whose installation waits for Android's permission to install. */
+    /** The app whose installation waits for Android's permission to install, and whether it was a reinstall. */
     private var waiting: String? = null
+    private var waitingReinstall = false
+
+    /** The page another app asked for, until the catalog has it. */
+    private var asked: String? = null
 
     /** Texts that follow a running installation without building the screen again. */
     private val follow = ArrayList<() -> Unit>()
     private val sheetFollow = ArrayList<() -> Unit>()
-    private val changed: () -> Unit = { onChange() }
+    private val changed: (Boolean) -> Unit = { final -> if (final) onChange() else follow() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,7 +63,12 @@ class AppsActivity : Activity() {
         root.addView(Backdrop(this))
         content = FrameLayout(this)
         root.addView(content, FrameLayout.LayoutParams(-1, -1))
-        layer = FrameLayout(this).apply { visibility = View.GONE }
+        layer = FrameLayout(this).apply {
+            visibility = View.GONE
+            // Touch: a tap beside the sheet closes it and never reaches the tiles underneath.
+            isClickable = true
+            setOnClickListener { closeSheet() }
+        }
         root.addView(layer, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
         buildFrame()
@@ -79,7 +88,8 @@ class AppsActivity : Activity() {
     /** The family's apps open the manager on their own page (STANDARD section 10). */
     private fun fromIntent(intent: Intent) {
         val id = intent.getStringExtra(EXTRA_APP) ?: return
-        if (entries.any { it.app.id == id }) showApp(id)
+        // On the first start the catalog may not be there yet; then the page opens once it is.
+        if (entries.any { it.app.id == id }) showApp(id) else asked = id
     }
 
     override fun onResume() {
@@ -91,7 +101,9 @@ class AppsActivity : Activity() {
         waiting?.let { id ->
             if (Installer.mayInstall(this)) {
                 waiting = null
-                entries.firstOrNull { it.app.id == id }?.let { start(it); showApp(id) }
+                val entry = find(id) ?: return@let
+                start(entry, waitingReinstall)
+                if (id == Installed.SELF_ID) showSettings() else showApp(id)
             }
         }
     }
@@ -108,6 +120,10 @@ class AppsActivity : Activity() {
     }
 
     // The data
+
+    /** An app of the catalog with what is on the device, the manager itself included. */
+    private fun find(id: String): Entry? = entries.firstOrNull { it.app.id == id }
+        ?: catalog?.apps?.firstOrNull { it.id == id }?.let { Installed.entry(this, it) }
 
     private fun read() {
         entries = Installed.entries(this, catalog)
@@ -126,6 +142,7 @@ class AppsActivity : Activity() {
                 if (fresh != null) catalog = fresh
                 signature = ""
                 onChange()
+                asked?.let { id -> if (entries.any { it.app.id == id }) { asked = null; showApp(id) } }
             }
         }.start()
     }
@@ -138,9 +155,15 @@ class AppsActivity : Activity() {
             render()
             reopen()
         } else {
-            follow.forEach { it() }
-            sheetFollow.forEach { it() }
+            follow()
         }
+    }
+
+    /** Only the texts that follow a running installation; nothing is read from the device. */
+    private fun follow() {
+        if (isFinishing) return
+        follow.forEach { it() }
+        sheetFollow.forEach { it() }
     }
 
     // The frame: title, status line and the two tools
@@ -328,7 +351,7 @@ class AppsActivity : Activity() {
         sheetFollow.clear()
         layer.removeAllViews()
         layer.setBackgroundColor(alpha(Color.BLACK, 0.55f))
-        val glass = Glass(this, S.f(36f), sheen = true)
+        val glass = Glass(this, S.f(36f), sheen = true).apply { isClickable = true }
         val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
         sheet = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -454,7 +477,7 @@ class AppsActivity : Activity() {
                     else -> entry.release?.version
                 }
             }, top) {
-                if (Installer.busy(id)) return@row
+                if (Installer.busy(id)) { Installer.askAgain(this, id); return@row }
                 if (entry.state == State.OTHER_SOURCE) start(entry, reinstall = true) else start(entry)
             }
             top = 12
@@ -464,7 +487,15 @@ class AppsActivity : Activity() {
                 if (primary == null) entry.installedVersion?.let { getString(R.string.detail_installed, it) } else null
             }, top) { Installer.open(this, pkg) }
             top = 12
-            row("uninstall", { getString(R.string.action_uninstall) }) { Installer.uninstall(this, id, pkg) }
+            row("uninstall", { getString(R.string.action_uninstall) }) {
+                if (Installer.busy(id)) Installer.askAgain(this, id) else Installer.uninstall(this, id, pkg)
+            }
+        }
+        // After a move to the family's id: the old app, should it still be there.
+        entry.leftover?.let { old ->
+            row("leftover", { getString(R.string.action_remove_old) }, { old.versionName?.let { getString(R.string.detail_installed, it) } }) {
+                if (Installer.busy(id)) Installer.askAgain(this, id) else Installer.uninstall(this, id, old.packageName)
+            }
         }
         row("notes", { getString(R.string.action_notes) }, { entry.release?.released?.ifBlank { null } }, top) {
             notesShown = !notesShown
@@ -486,6 +517,7 @@ class AppsActivity : Activity() {
     private fun start(entry: Entry, reinstall: Boolean = false) {
         if (!Installer.mayInstall(this)) {
             waiting = entry.app.id
+            waitingReinstall = reinstall
             showSetup()
             return
         }

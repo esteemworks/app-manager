@@ -42,6 +42,7 @@
     <string name="action_uninstall">Uninstall</string>
     <string name="action_reinstall">Reinstall from EsteemWorks</string>
     <string name="action_move">Install the new version</string>
+    <string name="action_remove_old">Remove the old version</string>
     <string name="action_notes">What\'s new</string>
     <string name="action_source">Source code</string>
     <string name="detail_installed">Installed %s</string>

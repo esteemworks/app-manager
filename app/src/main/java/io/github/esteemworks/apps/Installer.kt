@@ -36,7 +36,9 @@ sealed class Progress {
 object Installer {
     private val main = Handler(Looper.getMainLooper())
     private val running = HashMap<String, Progress>()
-    private val listeners = ArrayList<() -> Unit>()
+    /** Android's open questions, per app: asked again when the user comes back to the row without answering. */
+    private val questions = HashMap<String, Intent>()
+    private val listeners = ArrayList<(Boolean) -> Unit>()
 
     /** True while the manager's screen is in front: only then may Android's questions be put to the user. */
     @Volatile var visible = false
@@ -45,12 +47,25 @@ object Installer {
 
     fun busy(id: String) = progress(id).let { it != null && it !is Progress.Failed }
 
-    fun listen(listener: () -> Unit) { listeners += listener }
-    fun unlisten(listener: () -> Unit) { listeners -= listener }
+    /** A listener hears every change; its argument is true when what is installed may have changed. */
+    fun listen(listener: (Boolean) -> Unit) { listeners += listener }
+    fun unlisten(listener: (Boolean) -> Unit) { listeners -= listener }
 
     private fun set(id: String, p: Progress?) {
         synchronized(running) { if (p == null) running.remove(id) else running[id] = p }
-        main.post { listeners.toList().forEach { it() } }
+        val final = p == null || p is Progress.Failed
+        main.post { listeners.toList().forEach { it(final) } }
+    }
+
+    /** Claims the app for one piece of work; false when another is running. One step, so two cannot both win. */
+    private fun begin(id: String, p: Progress): Boolean {
+        synchronized(running) {
+            val now = running[id]
+            if (now != null && now !is Progress.Failed) return false
+            running[id] = p
+        }
+        main.post { listeners.toList().forEach { it(false) } }
+        return true
     }
 
     /** Whether Android lets the manager install apps. If not, the device's page to allow it is opened. */
@@ -65,25 +80,34 @@ object Installer {
         }
     }
 
+    /**
+     * Puts Android's open question for the app again, when it was left without an answer (with Home, say).
+     * False when there is none.
+     */
+    fun askAgain(context: Context, id: String): Boolean {
+        val question = synchronized(running) { questions[id] } ?: return false
+        return try { context.startActivity(Intent(question).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (e: Exception) { false }
+    }
+
     /** Downloads, checks and installs the entry's build on a thread of its own. Returns at once. */
     fun install(context: Context, entry: Entry) {
         val app = context.applicationContext
-        val id = entry.app.id
-        if (busy(id)) return
-        set(id, Progress.Downloading(0))
-        Thread { installHere(app, entry) }.start()
+        if (!begin(entry.app.id, Progress.Downloading(0))) return
+        Thread { work(app, entry) }.start()
     }
 
     /** The same as [install], on the calling thread: for the daily check, which must not end before the work. */
     fun installHere(context: Context, entry: Entry) {
-        val id = entry.app.id
-        set(id, Progress.Downloading(0))
+        if (begin(entry.app.id, Progress.Downloading(0))) work(context, entry)
+    }
+
+    private fun work(context: Context, entry: Entry) {
         val problem = try {
             installNow(context, entry)
         } catch (e: Exception) {
             context.getString(R.string.failed_download)
         }
-        if (problem != null) set(id, Progress.Failed(problem))
+        if (problem != null) set(entry.app.id, Progress.Failed(problem))
     }
 
     /** The work of [install]; returns what went wrong in words for the user, or null when Android took it. */
@@ -91,56 +115,71 @@ object Installer {
         val id = entry.app.id
         val build = entry.build ?: return context.getString(R.string.failed_no_build)
         val file = Device.file(build) ?: return context.getString(R.string.failed_no_build)
-        val apk = File(context.cacheDir, "$id.apk")
-        apk.delete()
-        download(file.url, apk, file.size) { set(id, Progress.Downloading(it)) }
-        set(id, Progress.Installing)
-        if (sha256(apk) != file.sha256) { apk.delete(); return context.getString(R.string.failed_hash) }
+        // A file of its own per run, so no other run can write into it.
+        val apk = File(context.cacheDir, "$id-${System.nanoTime()}.apk")
+        try {
+            download(file.url, apk, file.size) { set(id, Progress.Downloading(it)) }
+            set(id, Progress.Installing)
+            if (sha256(apk) != file.sha256) return context.getString(R.string.failed_hash)
 
-        @Suppress("DEPRECATION")
-        val archive = context.packageManager.getPackageArchiveInfo(apk.path, PackageManager.GET_SIGNING_CERTIFICATES)
-        if (archive == null || archive.packageName != build.packageName) { apk.delete(); return context.getString(R.string.failed_package) }
-        archive.applicationInfo?.let { it.sourceDir = apk.path; it.publicSourceDir = apk.path }
-        if (build.certificateSha256 !in Installed.certs(archive)) { apk.delete(); return context.getString(R.string.failed_key) }
+            // Android 9 and 10 read the certificates of an archive only with GET_SIGNATURES; later ones with either.
+            @Suppress("DEPRECATION")
+            val archive = context.packageManager.getPackageArchiveInfo(
+                apk.path, PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES,
+            )
+            if (archive == null || archive.packageName != build.packageName) return context.getString(R.string.failed_package)
+            if (build.certificateSha256 !in Installed.certs(archive)) return context.getString(R.string.failed_key)
 
-        val installer = context.packageManager.packageInstaller
-        val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-            setAppPackageName(build.packageName)
-            setSize(apk.length())
-            setInstallReason(PackageManager.INSTALL_REASON_USER)
-            if (Os.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
-            // Android 14: the manager becomes the app's update owner, so no other store updates it unasked.
-            if (Os.VERSION.SDK_INT >= 34) setRequestUpdateOwnership(true)
-        }
-        val session = installer.createSession(params)
-        installer.openSession(session).use { s ->
-            apk.inputStream().use { input ->
-                s.openWrite("base.apk", 0, apk.length()).use { out ->
-                    input.copyTo(out, 64 * 1024)
-                    s.fsync(out)
-                }
+            val installer = context.packageManager.packageInstaller
+            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                setAppPackageName(build.packageName)
+                setSize(apk.length())
+                setInstallReason(PackageManager.INSTALL_REASON_USER)
+                if (Os.VERSION.SDK_INT >= 31) setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                // Android 14: the manager becomes the app's update owner, so no other store updates it unasked.
+                if (Os.VERSION.SDK_INT >= 34) setRequestUpdateOwnership(true)
             }
-            val old = if (entry.state == State.OLD_ID) entry.installed?.packageName else null
-            s.commit(status(context, session, id, KIND_INSTALL, old).intentSender)
+            val session = installer.createSession(params)
+            try {
+                installer.openSession(session).use { s ->
+                    apk.inputStream().use { input ->
+                        s.openWrite("base.apk", 0, apk.length()).use { out ->
+                            input.copyTo(out, 64 * 1024)
+                            s.fsync(out)
+                        }
+                    }
+                    s.commit(status(context, session, id, KIND_INSTALL).intentSender)
+                }
+            } catch (e: Exception) {
+                runCatching { installer.abandonSession(session) }
+                return context.getString(R.string.failed_android, "")
+            }
+            return null
+        } finally {
+            apk.delete()
         }
-        apk.delete()
-        return null
     }
 
     /** Asks Android to remove the package; Android asks the user every time. */
-    fun uninstall(context: Context, id: String, pkg: String) {
-        set(id, Progress.Removing)
-        context.packageManager.packageInstaller.uninstall(pkg, status(context, pkg.hashCode(), id, KIND_UNINSTALL, null).intentSender)
-    }
+    fun uninstall(context: Context, id: String, pkg: String) = remove(context, id, pkg, KIND_UNINSTALL)
 
     /**
      * For an app from another source: removes it, and installs the family's build once Android reports it gone.
-     * Its settings go with it; the app's page says so before.
+     * Its settings go with it; the app's page says so before. The plan rides in Android's answer itself, so a
+     * removal that never finishes leaves nothing behind that could bring the app back later.
      */
     fun reinstall(context: Context, entry: Entry) {
         val pkg = entry.installed?.packageName ?: return install(context, entry)
-        Prefs(context).reinstall = entry.app.id
-        uninstall(context, entry.app.id, pkg)
+        remove(context, entry.app.id, pkg, KIND_REINSTALL)
+    }
+
+    private fun remove(context: Context, id: String, pkg: String, kind: String) {
+        if (!begin(id, Progress.Removing)) return
+        try {
+            context.packageManager.packageInstaller.uninstall(pkg, status(context, pkg.hashCode(), id, kind).intentSender)
+        } catch (e: Exception) {
+            set(id, Progress.Failed(context.getString(R.string.failed_android, "")))
+        }
     }
 
     fun open(context: Context, pkg: String): Boolean {
@@ -151,17 +190,22 @@ object Installer {
 
     private const val KIND_INSTALL = "install"
     private const val KIND_UNINSTALL = "uninstall"
+    private const val KIND_REINSTALL = "reinstall"
     private const val EXTRA_ID = "id"
     private const val EXTRA_KIND = "kind"
-    private const val EXTRA_OLD = "old"
 
-    private fun status(context: Context, code: Int, id: String, kind: String, old: String?): PendingIntent {
+    private fun status(context: Context, code: Int, id: String, kind: String): PendingIntent {
         val intent = Intent(context, InstallStatus::class.java)
             .setAction("io.github.esteemworks.apps.STATUS.$kind.$id")
-            .putExtra(EXTRA_ID, id).putExtra(EXTRA_KIND, kind).putExtra(EXTRA_OLD, old)
+            .putExtra(EXTRA_ID, id).putExtra(EXTRA_KIND, kind)
         // Mutable: Android writes its answer into the intent.
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Os.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
         return PendingIntent.getBroadcast(context, code, intent, flags)
+    }
+
+    private fun done(id: String, p: Progress?) {
+        synchronized(running) { questions.remove(id) }
+        set(id, p)
     }
 
     /** Android's answer to an installation or a removal. */
@@ -173,33 +217,28 @@ object Installer {
                 @Suppress("DEPRECATION")
                 val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
                 if (confirm != null && visible) {
+                    synchronized(running) { questions[id] = confirm }
                     set(id, Progress.Waiting)
-                    context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    context.startActivity(Intent(confirm).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } else {
-                    // In the background Android may not show its question; the app's tile says "Update" instead.
-                    set(id, null)
+                    // In the background Android may not show its question: the session is given up, and the tile
+                    // says "Update" until the next visit.
+                    val session = intent.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, -1)
+                    if (session >= 0) runCatching { context.packageManager.packageInstaller.abandonSession(session) }
+                    done(id, null)
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> {
-                set(id, null)
-                val prefs = Prefs(context)
-                if (kind == KIND_UNINSTALL && prefs.reinstall == id) {
-                    prefs.reinstall = null
+                done(id, null)
+                if (kind == KIND_REINSTALL) {
                     val app = CatalogStore.cached(context)?.apps?.firstOrNull { it.id == id } ?: return
                     install(context, Installed.entry(context, app))
                 }
-                // Moved to the family's id: the old app goes, with a question from Android, while the user is here.
-                val old = intent.getStringExtra(EXTRA_OLD)
-                if (kind == KIND_INSTALL && old != null && visible) uninstall(context, id, old)
             }
-            PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                if (kind == KIND_UNINSTALL) Prefs(context).reinstall = null
-                set(id, null)
-            }
+            PackageInstaller.STATUS_FAILURE_ABORTED -> done(id, null)
             else -> {
-                if (kind == KIND_UNINSTALL) Prefs(context).reinstall = null
                 val said = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-                set(id, Progress.Failed(context.getString(R.string.failed_android, said ?: "")))
+                done(id, Progress.Failed(context.getString(R.string.failed_android, said ?: "")))
             }
         }
     }

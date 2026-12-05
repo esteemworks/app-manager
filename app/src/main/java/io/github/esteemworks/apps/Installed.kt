@@ -36,8 +36,10 @@ class Entry(
     val state: State,
     /** The installed package, under the family's id or the old one; null when none. */
     val installed: PackageInfo?,
-    /** True when Android lets this manager update the app without a question: it installed it itself. */
+    /** True when Android lets this manager update the app without a question: it installed it, or it is the manager. */
     val silent: Boolean,
+    /** An old id of the app still installed beside the family's own, after a move; null when none. */
+    val leftover: PackageInfo?,
 ) {
     val installedVersion: String? get() = installed?.versionName
     val packageName: String? get() = build?.packageName ?: installed?.packageName
@@ -60,12 +62,13 @@ object Installed {
         val release = if (preBuild != null) pre else app.stable ?: pre
         val build = preBuild ?: Device.fit(context, release)
         val pm = context.packageManager
-        // Without a fitting build, the family's packages of any build of the release still say what is installed.
-        val packages = (build?.let { listOf(it) } ?: release?.builds.orEmpty()).map { it.packageName }.distinct()
+        // What is installed is read from every build the catalog knows, the pre-release's included even with
+        // pre-releases off: an app installed from one must not drop out of the list.
+        val everyBuild = listOfNotNull(app.stable, app.prerelease).flatMap { it.builds }
+        val packages = (listOfNotNull(build?.packageName) + everyBuild.map { it.packageName }).distinct()
+        val oldIds = (build?.replaces.orEmpty() + everyBuild.flatMap { it.replaces }).distinct() - packages.toSet()
         val own = packages.firstNotNullOfOrNull { info(pm, it) }
-        val old = if (own == null) (build?.replaces ?: release?.builds?.flatMap { it.replaces }.orEmpty())
-            .firstNotNullOfOrNull { info(pm, it) } else null
-        val installed = own ?: old
+        val old = oldIds.firstNotNullOfOrNull { info(pm, it) }
         val state = when {
             own != null && build != null && build.certificateSha256 !in certs(own) -> State.OTHER_SOURCE
             own != null && build != null && own.longVersionCode < build.versionCode -> State.UPDATE_READY
@@ -74,7 +77,9 @@ object Installed {
             old != null -> State.OLD_ID
             else -> State.NOT_INSTALLED
         }
-        return Entry(app, release, build, state, installed, own != null && installerOfRecord(context, own.packageName))
+        // Android 12 and later update without a question what the manager installed, and the manager itself.
+        val silent = own != null && (own.packageName == context.packageName || installerOfRecord(context, own.packageName))
+        return Entry(app, release, build, state, own ?: old, silent, if (own != null) old else null)
     }
 
     @Suppress("DEPRECATION")
@@ -84,13 +89,20 @@ object Installed {
         null
     }
 
-    /** SHA-256 of the certificates the package is signed with, the past ones of a rotated key included. */
+    /**
+     * SHA-256 of the certificates the package is signed with, the past ones of a rotated key included. For an APK
+     * file on Android 9 and 10 only the older field is filled; it is read when the newer one is empty.
+     */
+    @Suppress("DEPRECATION")
     fun certs(info: PackageInfo): Set<String> {
-        val signing = info.signingInfo ?: return emptySet()
-        val signers = if (signing.hasMultipleSigners()) signing.apkContentsSigners else signing.signingCertificateHistory
+        val signing = info.signingInfo
+        val signers = when {
+            signing == null -> info.signatures
+            signing.hasMultipleSigners() -> signing.apkContentsSigners
+            else -> signing.signingCertificateHistory
+        }
         return signers.orEmpty().map { sha256(it.toByteArray()) }.toSet()
     }
-
     fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
     /** Whether this manager installed the package; only then may Android 12 and later update it without asking. */

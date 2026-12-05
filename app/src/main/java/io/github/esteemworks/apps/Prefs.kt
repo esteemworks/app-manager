@@ -25,12 +25,4 @@ class Prefs(context: Context) {
     var deviceTags: Set<String>?
         get() = p.getString("device", null)?.split(',')?.filter { it.isNotBlank() }?.toSet()?.ifEmpty { null }
         set(v) = p.edit().putString("device", v?.joinToString(",")).apply()
-
-    /**
-     * The catalog id of an app that is being reinstalled: it was uninstalled to make room for the family's own
-     * build, and is installed as soon as Android reports the removal.
-     */
-    var reinstall: String?
-        get() = p.getString("reinstall", null)
-        set(v) = p.edit().putString("reinstall", v).apply()
 }

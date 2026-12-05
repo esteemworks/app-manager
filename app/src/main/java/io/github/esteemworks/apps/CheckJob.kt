@@ -21,7 +21,8 @@ class CheckJob : JobService() {
         return true
     }
 
-    override fun onStopJob(params: JobParameters) = true
+    // The work goes on to its end; the next day's run comes anyway.
+    override fun onStopJob(params: JobParameters) = false
 
     companion object {
         private const val ID = 1

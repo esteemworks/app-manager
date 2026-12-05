@@ -41,6 +41,7 @@
     <string name="action_uninstall">Deinstallieren</string>
     <string name="action_reinstall">Von EsteemWorks neu installieren</string>
     <string name="action_move">Neue Fassung installieren</string>
+    <string name="action_remove_old">Alte Fassung entfernen</string>
     <string name="action_notes">Neuigkeiten</string>
     <string name="action_source">Quellcode</string>
     <string name="detail_installed">Installiert %s</string>
