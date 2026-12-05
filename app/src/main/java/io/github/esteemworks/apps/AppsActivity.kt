@@ -187,7 +187,7 @@ class AppsActivity : Activity() {
             rightMargin = S.px(96); topMargin = S.px(76)
         })
         val glass = Glass(this, S.f(36f))
-        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false; isFillViewport = true }
+        val scroll = KeepScroll(this, S.px(40)).apply { isFillViewport = true }
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(S.px(40), S.px(32), S.px(40), S.px(32))
@@ -353,7 +353,7 @@ class AppsActivity : Activity() {
         layer.removeAllViews()
         layer.setBackgroundColor(alpha(Color.BLACK, 0.55f))
         val glass = Glass(this, S.f(36f), sheen = true).apply { isClickable = true }
-        val scroll = ScrollView(this).apply { isVerticalScrollBarEnabled = false }
+        val scroll = KeepScroll(this, S.px(40))
         sheet = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(S.px(56), S.px(56), S.px(56), S.px(56))

@@ -23,9 +23,10 @@ object Device {
         val tags = HashSet<String>()
         val tv = pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
         if (tv) tags += ANDROID_TV
-        // Google TV: the TCL (Android 12) reports com.google.android.tv.installed; the Chromecast with Google TV
-        // (Android 14) did not show as Google TV by features alone, so Google TV's own home screen counts too.
-        // A set with neither counts as Android TV only, which offers at worst too little, never what does not fit.
+        // Google TV: its own home screen (launcherx) is on every Google TV set, the Chromecast with Google TV included,
+        // which reports no feature of its own. com.google.android.tv.installed does not count: a plain Android TV with
+        // the old home screen (a Grundig, Android 11) reports it too. A set with neither counts as Android TV only,
+        // which offers at worst too little, never what does not fit.
         if (tv && (GOOGLE_TV_FEATURES.any { pm.hasSystemFeature(it) } || installed(pm, GOOGLE_TV_HOME))) tags += GOOGLE_TV
         if (pm.hasSystemFeature("amazon.hardware.fire_tv")) { tags += FIRE_TV; tags += ANDROID_TV }
         if (pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)) tags += AUTOMOTIVE
@@ -38,7 +39,6 @@ object Device {
 
     private val GOOGLE_TV_FEATURES = listOf(
         "com.google.android.feature.GOOGLE_EXPERIENCE_TV",
-        "com.google.android.tv.installed",
     )
 
     /** Google TV's own home screen: there on every Google TV set, the Chromecast with Google TV included. */

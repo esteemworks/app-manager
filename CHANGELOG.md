@@ -3,6 +3,13 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
+## 0.1.1
+
+- An Android TV with the old home screen (such as a Grundig with Android 11) is no longer taken for a Google TV
+- The last row of tiles and the last row of a page keep a margin to the panel's edge when the list scrolls to them
+- Says before the download when the TV has too little room, in megabytes, instead of failing late with Android's words
+- German: the setting for pre-releases reads clearer
+
 ## 0.1.0 (2026-12-05)
 
 - First version: the family's apps on this device and those that could be, from the catalog on GitHub

@@ -58,7 +58,7 @@
     <string name="settings_auto">Install updates automatically</string>
     <string name="settings_auto_detail">Once a day, for apps installed here</string>
     <string name="settings_pre">Offer pre-releases</string>
-    <string name="settings_pre_detail">Where one is newer than the release</string>
+    <string name="settings_pre_detail">When there is one newer than the current version</string>
     <string name="settings_device">This device</string>
     <string name="device_detected">%s, as detected</string>
     <string name="settings_self">EsteemWorks %s</string>
@@ -74,6 +74,7 @@
     <string name="setup_later">Not now</string>
 
     <string name="failed_download">The download did not work. Check the network and try again.</string>
+    <string name="failed_space">There is not enough room on this TV: the app needs about %1$d MB, %2$d MB are free. Uninstalling an app you do not use makes room.</string>
     <string name="failed_no_build">No build of this app fits this device.</string>
     <string name="failed_hash">The download did not match its release. Nothing was installed.</string>
     <string name="failed_package">The download is not the app it should be. Nothing was installed.</string>

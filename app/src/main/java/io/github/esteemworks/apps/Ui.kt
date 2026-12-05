@@ -24,6 +24,7 @@ import android.os.Looper
 import android.util.TypedValue
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import java.io.File
 import java.net.HttpURLConnection
@@ -75,6 +76,17 @@ fun mix(a: Int, b: Int, t: Float): Int = Color.argb(
     (Color.green(a) + (Color.green(b) - Color.green(a)) * t).roundToInt(),
     (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).roundToInt(),
 )
+
+/**
+ * A vertical list that scrolls a focused child fully into view with room to spare: without it the focus plate of the
+ * last tile stops at the glass edge, where the rounded corner cuts it (seen on a Grundig, Android 11).
+ */
+class KeepScroll(context: Context, private val margin: Int) : ScrollView(context) {
+    init { isVerticalScrollBarEnabled = false }
+
+    override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int =
+        super.computeScrollDeltaToGetChildRectOnScreen(Rect(rect.left, rect.top - margin, rect.right, rect.bottom + margin))
+}
 
 fun label(context: Context, value: String, size: Int, color: Int = Look.TEXT, weight: Int = 500) = TextView(context).apply {
     text = value

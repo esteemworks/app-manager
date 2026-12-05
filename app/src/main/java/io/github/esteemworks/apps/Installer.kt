@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build as Os
 import android.os.Handler
 import android.os.Looper
+import android.os.StatFs
 import android.provider.Settings
 import java.io.File
 import java.net.HttpURLConnection
@@ -115,6 +116,13 @@ object Installer {
         val id = entry.app.id
         val build = entry.build ?: return context.getString(R.string.failed_no_build)
         val file = Device.file(build) ?: return context.getString(R.string.failed_no_build)
+        // The download, Android's copy of it and the installed app each take about the file's size: a TV with less
+        // free room fails late and with Android's words, so it is said here, before anything is loaded.
+        if (file.size > 0) {
+            val free = StatFs(context.cacheDir.path).availableBytes
+            val need = file.size * 3
+            if (free < need) return context.getString(R.string.failed_space, mb(need), mb(free))
+        }
         // A file of its own per run, so no other run can write into it.
         val apk = File(context.cacheDir, "$id-${System.nanoTime()}.apk")
         try {
@@ -244,6 +252,8 @@ object Installer {
     }
 
     /** Fetches [address] into [into], following GitHub's redirect to its storage, and reports whole percents. */
+    private fun mb(bytes: Long) = ((bytes + 999_999) / 1_000_000).toInt()
+
     private fun download(address: String, into: File, size: Long, percent: (Int) -> Unit) {
         var url = URL(address)
         repeat(6) {
