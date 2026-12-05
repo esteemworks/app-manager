@@ -23,10 +23,10 @@ object Device {
         val tags = HashSet<String>()
         val tv = pm.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
         if (tv) tags += ANDROID_TV
-        // Google TV sets marks its own: the feature names below are the ones known for Chromecast with Google TV
-        // and Google TV sets. To be confirmed on the TCL; until then a set without them counts as Android TV only,
-        // which offers at worst too little, never something that does not fit.
-        if (tv && GOOGLE_TV_FEATURES.any { pm.hasSystemFeature(it) }) tags += GOOGLE_TV
+        // Google TV: the TCL (Android 12) reports com.google.android.tv.installed; the Chromecast with Google TV
+        // (Android 14) did not show as Google TV by features alone, so Google TV's own home screen counts too.
+        // A set with neither counts as Android TV only, which offers at worst too little, never what does not fit.
+        if (tv && (GOOGLE_TV_FEATURES.any { pm.hasSystemFeature(it) } || installed(pm, GOOGLE_TV_HOME))) tags += GOOGLE_TV
         if (pm.hasSystemFeature("amazon.hardware.fire_tv")) { tags += FIRE_TV; tags += ANDROID_TV }
         if (pm.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)) tags += AUTOMOTIVE
         if (tags.isEmpty()) {
@@ -39,8 +39,16 @@ object Device {
     private val GOOGLE_TV_FEATURES = listOf(
         "com.google.android.feature.GOOGLE_EXPERIENCE_TV",
         "com.google.android.tv.installed",
-        "com.google.android.apps.tv.launcherx",
     )
+
+    /** Google TV's own home screen: there on every Google TV set, the Chromecast with Google TV included. */
+    private const val GOOGLE_TV_HOME = "com.google.android.apps.tv.launcherx"
+
+    private fun installed(pm: PackageManager, pkg: String) = try {
+        pm.getPackageInfo(pkg, 0); true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
 
     /** The tags that count: the hand-set choice if there is one, else what the device says. */
     fun tags(context: Context): Set<String> = Prefs(context).deviceTags ?: detected(context)

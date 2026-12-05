@@ -32,6 +32,12 @@ class CheckJob : JobService() {
         fun plan(context: Context) {
             val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
             if (scheduler.getPendingJob(ID) != null) return
+            // A device that refuses the plan (a missing permission, a vendor's limit) costs the daily check, never
+            // the app: it then checks whenever it is opened.
+            runCatching { schedule(scheduler, context) }
+        }
+
+        private fun schedule(scheduler: JobScheduler, context: Context) {
             scheduler.schedule(
                 JobInfo.Builder(ID, ComponentName(context, CheckJob::class.java))
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED)

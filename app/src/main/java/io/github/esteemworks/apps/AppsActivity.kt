@@ -214,14 +214,15 @@ class AppsActivity : Activity() {
             checking -> getString(R.string.status_checking)
             offline && last > 0 -> getString(R.string.status_offline, `when`(last))
             last == 0L -> getString(R.string.status_never)
-            else -> listOf(
+            else -> getString(
+                R.string.status_line,
                 when (updates) {
                     0 -> getString(R.string.status_none)
                     1 -> getString(R.string.status_one)
                     else -> getString(R.string.status_many, updates)
                 },
-                getString(R.string.status_checked, `when`(last)),
-            ).joinToString("  ·  ")
+                `when`(last),
+            )
         }
     }
 
@@ -404,7 +405,10 @@ class AppsActivity : Activity() {
     }
 
     /** A row of a sheet, at least 88 px high: what it does on the left, a detail on the right. */
-    private fun row(key: String, title: () -> String, detail: () -> String? = { null }, top: Int = 12, action: (() -> Unit)?): View {
+    private fun row(
+        key: String, title: () -> String, detail: () -> String? = { null }, top: Int = 12,
+        note: String? = null, action: (() -> Unit)?,
+    ): View {
         val name = label(this, "", 30, Look.TEXT, 600)
         val more = label(this, "", 24, Look.TEXT_SOFT, 500).apply { gravity = Gravity.END; maxWidth = S.px(420) }
         val view = LinearLayout(this).apply {
@@ -413,7 +417,15 @@ class AppsActivity : Activity() {
             tag = "row:$key"
             minimumHeight = S.px(88)
             setPadding(S.px(28), S.px(16), S.px(28), S.px(16))
-            addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+            if (note == null) {
+                addView(name, LinearLayout.LayoutParams(0, -2, 1f))
+            } else {
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(name)
+                    addView(label(context, note, 22, Look.TEXT_SOFT, 500), wrap().apply { topMargin = S.px(8) })
+                }, LinearLayout.LayoutParams(0, -2, 1f))
+            }
             addView(more, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = S.px(20) })
             if (action != null) {
                 focusLook(Look.LAYER, S.f(22f))
@@ -445,9 +457,10 @@ class AppsActivity : Activity() {
         sheet.addView(banner(entry, 384), LinearLayout.LayoutParams(S.px(384), S.px(216)).apply { bottomMargin = S.px(32) })
         val versions = listOfNotNull(
             entry.installedVersion?.let { getString(R.string.detail_installed, it) },
-            entry.release?.version?.let { getString(R.string.state_version, it) + if (entry.release === entry.app.prerelease) " · " + getString(R.string.badge_pre) else "" },
-            Device.describe(this),
-        ).joinToString("  ·  ")
+            entry.release?.version?.let {
+                getString(if (entry.release === entry.app.prerelease) R.string.state_version_pre else R.string.state_version, it)
+            },
+        ).joinToString(", ") + "\n" + Device.describe(this)
         heading(entry.app.name.get(), entry.app.summary.get())
         sheet.addView(label(this, versions, 22, Look.TEXT_FAINT, 500), wrap().apply { topMargin = S.px(14) })
         when (entry.state) {
@@ -548,11 +561,11 @@ class AppsActivity : Activity() {
         val prefs = Prefs(this)
         openSheet(SETTINGS)
         heading(getString(R.string.settings), null)
-        row("auto", { getString(R.string.settings_auto) }, { onOff(prefs.auto) + "  ·  " + getString(R.string.settings_auto_detail) }, 40) {
+        row("auto", { getString(R.string.settings_auto) }, { onOff(prefs.auto) }, 40, note = getString(R.string.settings_auto_detail)) {
             prefs.auto = !prefs.auto
             sheetFollow.forEach { it() }
         }
-        row("pre", { getString(R.string.settings_pre) }, { onOff(prefs.prereleases) + "  ·  " + getString(R.string.settings_pre_detail) }) {
+        row("pre", { getString(R.string.settings_pre) }, { onOff(prefs.prereleases) }, note = getString(R.string.settings_pre_detail)) {
             prefs.prereleases = !prefs.prereleases
             signature = ""
             onChange()
@@ -567,7 +580,7 @@ class AppsActivity : Activity() {
         row("self", { getString(R.string.settings_self, BuildConfig.VERSION_NAME) }, {
             progressText(Installed.SELF_ID) ?: if (self?.state == State.UPDATE_READY) getString(R.string.action_update, self.release?.version)
             else getString(R.string.state_up_to_date)
-        }, 28, if (self?.state == State.UPDATE_READY) ({ start(self) }) else null)
+        }, 28, action = if (self?.state == State.UPDATE_READY) ({ start(self) }) else null)
         row("catalog", { getString(R.string.settings_catalog) }, {
             if (checking) getString(R.string.status_checking)
             else prefs.lastCheck.takeIf { it > 0 }?.let { getString(R.string.status_checked, `when`(it)) } ?: getString(R.string.status_never)

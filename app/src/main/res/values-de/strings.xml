@@ -10,6 +10,7 @@
 
     <string name="status_checking">Sucht nach Updates …</string>
     <string name="status_checked">Geprüft %s</string>
+    <string name="status_line">%1$s, zuletzt geprüft %2$s</string>
     <string name="status_never">Noch nicht geprüft</string>
     <string name="status_offline">GitHub war nicht erreichbar. Das ist die Liste von %s.</string>
     <string name="status_none">Alles ist aktuell</string>
@@ -24,6 +25,7 @@
     <string name="state_up_to_date">Aktuell</string>
     <string name="state_update">Update %s</string>
     <string name="state_version">Version %s</string>
+    <string name="state_version_pre">Version %s (Vorabversion)</string>
     <string name="state_other">Aus anderer Quelle</string>
     <string name="state_old">Ältere Fassung</string>
     <string name="state_not_here">Nicht für dieses Gerät</string>
@@ -45,7 +47,7 @@
     <string name="action_notes">Neuigkeiten</string>
     <string name="action_source">Quellcode</string>
     <string name="detail_installed">Installiert %s</string>
-    <string name="detail_size">%1$s · %2$d MB</string>
+    <string name="detail_size">%1$s, %2$d MB</string>
     <string name="no_notes">Zu dieser Version gibt es keine Notizen.</string>
 
     <string name="hint_other">Diese Fassung stammt aus einer anderen Quelle und ist mit einem anderen Schlüssel signiert, deshalb lassen sich Updates nicht darüber installieren. Neu installieren ersetzt sie durch die der Familie; ihre Einstellungen gehen dabei verloren.</string>
