@@ -230,6 +230,11 @@ class AppsActivity : Activity() {
 
     private fun wrap() = LinearLayout.LayoutParams(-2, -2)
 
+    private fun TextView.oneLine() {
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
+    }
+
     private fun section(title: String, list: List<Entry>, empty: Int, top: Int = 0) {
         panel.addView(label(this, title, 30, Look.TEXT_SOFT, 700), wrap().apply { topMargin = S.px(top); leftMargin = S.px(12) })
         if (list.isEmpty()) {
@@ -266,9 +271,10 @@ class AppsActivity : Activity() {
             picture.addView(badge, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = S.px(10); rightMargin = S.px(10) })
         }
         box.addView(picture)
-        box.addView(label(this, entry.app.name.get(), 28, Look.TEXT, 700), wrap().apply { topMargin = S.px(16) })
-        val line = label(this, "", 22, Look.TEXT_SOFT, 500)
-        box.addView(line, wrap().apply { topMargin = S.px(8) })
+        // Name and state keep to the banner's width: a long message must not widen the tile.
+        box.addView(label(this, entry.app.name.get(), 28, Look.TEXT, 700).apply { oneLine() }, LinearLayout.LayoutParams(S.px(320), -2).apply { topMargin = S.px(16) })
+        val line = label(this, "", 22, Look.TEXT_SOFT, 500).apply { oneLine() }
+        box.addView(line, LinearLayout.LayoutParams(S.px(320), -2).apply { topMargin = S.px(8) })
         val bind = {
             line.text = progressText(id) ?: stateText(entry)
             line.setTextColor(if (entry.state == State.UPDATE_READY || Installer.progress(id) != null) Look.FOCUS else Look.TEXT_SOFT)
@@ -377,7 +383,7 @@ class AppsActivity : Activity() {
     /** A row of a sheet, at least 88 px high: what it does on the left, a detail on the right. */
     private fun row(key: String, title: () -> String, detail: () -> String? = { null }, top: Int = 12, action: (() -> Unit)?): View {
         val name = label(this, "", 30, Look.TEXT, 600)
-        val more = label(this, "", 24, Look.TEXT_SOFT, 500).apply { gravity = Gravity.END }
+        val more = label(this, "", 24, Look.TEXT_SOFT, 500).apply { gravity = Gravity.END; maxWidth = S.px(420) }
         val view = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
