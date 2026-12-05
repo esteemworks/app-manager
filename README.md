@@ -1,9 +1,18 @@
+<p align="center">
+  <img src="art/readme-banner-1920.png" alt="EsteemWorks for Android TV: four tiles in Ember" width="100%">
+</p>
+
 # EsteemWorks for Android TV
 
-Finds, installs and updates the apps of the EsteemWorks family on an Android TV, from the family's catalog on
-GitHub. One app on the TV, and the others come from here.
+Installs the EsteemWorks apps on an Android TV, like Andito and Laterna, and keeps them up to date, from the family's
+catalog on GitHub. One app on the TV, and the others come from here. Made with AI.
 
-**State:** 0.1.0, being built. Private until the author decides otherwise.
+| Get it | How |
+| --- | --- |
+| The APK | `EsteemWorks-<version>.apk` from the [releases](../../releases/latest): from a USB stick, a phone or `adb install` |
+| From Andito or Laterna | About, "Get EsteemWorks" |
+
+**State:** 0.1.0, tried on a Chromecast with Google TV (Android 14). Needs Android 9 or later.
 
 | Part | Where |
 | --- | --- |
@@ -55,3 +64,15 @@ Kotlin and the platform's own views, no libraries, like Andito: TVs with 1.4 to 
 2. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, write the section in `CHANGELOG.md`
 3. Tag `v<versionName>` and push the tag: the workflow builds, checks the signature and publishes the release with
    `esteemworks-app.json`, which puts the manager into the catalog once the repository is public
+
+## Made with AI
+
+EsteemWorks for Android TV was written with Claude (Anthropic) under the author's direction, review and testing on
+real TVs. The app itself contains no AI and sends no data to AI services.
+
+<p align="center"><sub>An app of</sub><br>
+  <a href="https://esteemworks.github.io/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://esteemworks.github.io/assets/img/esteemworks-wordmark-ember-dark.svg">
+    <img src="https://esteemworks.github.io/assets/img/esteemworks-wordmark-ember-light.svg" alt="EsteemWorks" height="28">
+  </picture></a>
+</p>

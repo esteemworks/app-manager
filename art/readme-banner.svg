@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="560" viewBox="0 0 1920 560">
+  <!-- The README head: the TV banner's four tiles in Ember on the quiet tile grid, with the app's name beside them.
+       Rendered to readme-banner-1920.png with headless Edge (see the README's section on the banner). -->
+  <rect width="1920" height="560" fill="#16151A"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.078" stroke-width="3">
+    <rect x="60" y="-60" width="120" height="120" rx="28"/>
+    <rect x="1740" y="-60" width="120" height="120" rx="28"/>
+    <rect x="60" y="500" width="120" height="120" rx="28"/>
+    <rect x="1740" y="500" width="120" height="120" rx="28"/>
+  </g>
+  <g transform="translate(486 160)">
+    <rect x="0" y="0" width="108" height="108" rx="26" fill="#FF8C4A"/>
+    <rect x="132" y="0" width="108" height="108" rx="26" fill="#D9530B"/>
+    <rect x="0" y="132" width="108" height="108" rx="26" fill="#D9530B"/>
+    <rect x="137" y="137" width="98" height="98" rx="21.5" fill="none" stroke="#FF8C4A" stroke-width="10"/>
+  </g>
+  <text x="826" y="262" font-family="Segoe UI, system-ui, sans-serif" font-weight="700" font-size="96" fill="#FFFFFF">EsteemWorks</text>
+  <text x="826" y="352" font-family="Segoe UI, system-ui, sans-serif" font-weight="400" font-size="58" fill="#D6D6D6">for Android TV</text>
+</svg>
