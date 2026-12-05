@@ -3,7 +3,7 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
-## 0.1.1
+## 0.1.1 (2026-12-05)
 
 - An Android TV with the old home screen (such as a Grundig with Android 11) is no longer taken for a Google TV
 - The last row of tiles and the last row of a page keep a margin to the panel's edge when the list scrolls to them
