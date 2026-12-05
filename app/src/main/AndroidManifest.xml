@@ -8,6 +8,8 @@
 
     <!-- Only GitHub: the catalog on esteemworks.github.io and the APKs from the apps' releases -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The daily check waits for an unmetered network; Android 14 refuses such a job without this -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Installs and updates the family's apps; Android asks the user once -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Updates without a question from Android 12 on, for apps this app installed -->
