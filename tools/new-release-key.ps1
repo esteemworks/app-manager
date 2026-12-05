@@ -80,7 +80,7 @@ Alias: $alias. Zertifikat SHA-256: $sha
 
 Ohne diese Datei UND ihr Passwort lässt sich keine installierte Fassung des Managers mehr aktualisieren.
 Das Passwort liegt NICHT hier, sondern in der Windows-Anmeldeinformationsverwaltung
-(Ziel "$target") und gehört zusätzlich in Leons Passwortmanager.
+(Ziel "$target") und gehört zusätzlich in den Passwortmanager des Autors.
 
 Arbeitskopie, mit der gebaut wird: %USERPROFILE%\.esteemworks\signing\$file
 "@ | Set-Content -Encoding utf8 (Join-Path $keep 'LIESMICH-App-Manager.txt')
