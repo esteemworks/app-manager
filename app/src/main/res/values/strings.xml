@@ -1,9 +1,79 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">EsteemWorks</string>
+    <string name="app_name" translatable="false">EsteemWorks</string>
     <string name="title">Apps</string>
     <string name="on_this_tv">On this TV</string>
+    <string name="on_this_device">On this device</string>
     <string name="available">Available</string>
     <string name="check_updates">Check for updates</string>
     <string name="settings">Settings</string>
+    <string name="device_line">%1$s %2$s, %3$d bit</string>
+
+    <string name="status_checking">Checking for updates…</string>
+    <string name="status_checked">Checked %s</string>
+    <string name="status_never">Not checked yet</string>
+    <string name="status_offline">GitHub could not be reached. This is the list from %s.</string>
+    <string name="status_none">Everything is up to date</string>
+    <string name="status_one">1 update ready</string>
+    <string name="status_many">%d updates ready</string>
+    <string name="today">today at %s</string>
+
+    <string name="empty_installed">None of the family\'s apps is on this TV yet.</string>
+    <string name="empty_available">Every app that fits this TV is installed.</string>
+    <string name="empty_catalog">The list of apps could not be loaded yet. Check the network and try again.</string>
+
+    <string name="state_up_to_date">Up to date</string>
+    <string name="state_update">Update %s</string>
+    <string name="state_version">Version %s</string>
+    <string name="state_other">From another source</string>
+    <string name="state_old">Older version</string>
+    <string name="state_not_here">Not for this device</string>
+    <string name="badge_update">Update</string>
+    <string name="badge_pre">Pre-release</string>
+
+    <string name="progress_download">Downloading %d %%</string>
+    <string name="progress_install">Installing…</string>
+    <string name="progress_wait">Waiting for confirmation</string>
+    <string name="progress_remove">Uninstalling…</string>
+
+    <string name="action_install">Install</string>
+    <string name="action_update">Update to %s</string>
+    <string name="action_open">Open</string>
+    <string name="action_uninstall">Uninstall</string>
+    <string name="action_reinstall">Reinstall from EsteemWorks</string>
+    <string name="action_move">Install the new version</string>
+    <string name="action_notes">What\'s new</string>
+    <string name="action_source">Source code</string>
+    <string name="detail_installed">Installed %s</string>
+    <string name="detail_size">%1$s · %2$d MB</string>
+    <string name="no_notes">This release has no notes.</string>
+
+    <string name="hint_other">This copy comes from another source and is signed with another key, so updates cannot go on top of it. Reinstalling replaces it with the family\'s own; its settings are lost.</string>
+    <string name="hint_old">This is the app under its old name. The new version installs beside it; after that, the old one can go.</string>
+    <string name="hint_not_here">No build of this app fits this device: %s.</string>
+
+    <string name="settings_auto">Install updates automatically</string>
+    <string name="settings_auto_detail">Once a day, for apps installed here</string>
+    <string name="settings_pre">Offer pre-releases</string>
+    <string name="settings_pre_detail">Where one is newer than the release</string>
+    <string name="settings_device">This device</string>
+    <string name="device_detected">%s, as detected</string>
+    <string name="settings_self">EsteemWorks %s</string>
+    <string name="settings_catalog">List of apps</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_detail">Asks GitHub only. Sends nothing about you.</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+
+    <string name="setup_title">Allow installs</string>
+    <string name="setup_text">To install and update apps, Android needs a yes once: allow EsteemWorks under \"Install unknown apps\". If the TV opens a list, it is under Apps, Special app access.</string>
+    <string name="setup_open">Open the TV\'s settings</string>
+    <string name="setup_later">Not now</string>
+
+    <string name="failed_download">The download did not work. Check the network and try again.</string>
+    <string name="failed_no_build">No build of this app fits this device.</string>
+    <string name="failed_hash">The download did not match its release. Nothing was installed.</string>
+    <string name="failed_package">The download is not the app it should be. Nothing was installed.</string>
+    <string name="failed_key">The download is signed with another key. Nothing was installed.</string>
+    <string name="failed_android">Android did not do it. %s</string>
 </resources>

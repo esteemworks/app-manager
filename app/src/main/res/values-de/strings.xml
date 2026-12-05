@@ -2,7 +2,77 @@
 <resources>
     <string name="title">Apps</string>
     <string name="on_this_tv">Auf diesem Fernseher</string>
+    <string name="on_this_device">Auf diesem Gerät</string>
     <string name="available">Verfügbar</string>
     <string name="check_updates">Nach Updates suchen</string>
     <string name="settings">Einstellungen</string>
+    <string name="device_line">%1$s %2$s, %3$d Bit</string>
+
+    <string name="status_checking">Sucht nach Updates …</string>
+    <string name="status_checked">Geprüft %s</string>
+    <string name="status_never">Noch nicht geprüft</string>
+    <string name="status_offline">GitHub war nicht erreichbar. Das ist die Liste von %s.</string>
+    <string name="status_none">Alles ist aktuell</string>
+    <string name="status_one">1 Update bereit</string>
+    <string name="status_many">%d Updates bereit</string>
+    <string name="today">heute um %s</string>
+
+    <string name="empty_installed">Noch keine App der Familie auf diesem Fernseher.</string>
+    <string name="empty_available">Alle Apps, die zu diesem Fernseher passen, sind installiert.</string>
+    <string name="empty_catalog">Die Liste der Apps ließ sich noch nicht laden. Bitte das Netz prüfen und es noch einmal versuchen.</string>
+
+    <string name="state_up_to_date">Aktuell</string>
+    <string name="state_update">Update %s</string>
+    <string name="state_version">Version %s</string>
+    <string name="state_other">Aus anderer Quelle</string>
+    <string name="state_old">Ältere Fassung</string>
+    <string name="state_not_here">Nicht für dieses Gerät</string>
+    <string name="badge_update">Update</string>
+    <string name="badge_pre">Vorabversion</string>
+
+    <string name="progress_download">Lädt %d %%</string>
+    <string name="progress_install">Wird installiert …</string>
+    <string name="progress_wait">Wartet auf Bestätigung</string>
+    <string name="progress_remove">Wird deinstalliert …</string>
+
+    <string name="action_install">Installieren</string>
+    <string name="action_update">Auf %s aktualisieren</string>
+    <string name="action_open">Öffnen</string>
+    <string name="action_uninstall">Deinstallieren</string>
+    <string name="action_reinstall">Von EsteemWorks neu installieren</string>
+    <string name="action_move">Neue Fassung installieren</string>
+    <string name="action_notes">Neuigkeiten</string>
+    <string name="action_source">Quellcode</string>
+    <string name="detail_installed">Installiert %s</string>
+    <string name="detail_size">%1$s · %2$d MB</string>
+    <string name="no_notes">Zu dieser Version gibt es keine Notizen.</string>
+
+    <string name="hint_other">Diese Fassung stammt aus einer anderen Quelle und ist mit einem anderen Schlüssel signiert, deshalb lassen sich Updates nicht darüber installieren. Neu installieren ersetzt sie durch die der Familie; ihre Einstellungen gehen dabei verloren.</string>
+    <string name="hint_old">Das ist die App unter ihrem alten Namen. Die neue Fassung wird daneben installiert, danach kann die alte gehen.</string>
+    <string name="hint_not_here">Für dieses Gerät gibt es keine passende Fassung: %s.</string>
+
+    <string name="settings_auto">Updates automatisch installieren</string>
+    <string name="settings_auto_detail">Einmal am Tag, für hier installierte Apps</string>
+    <string name="settings_pre">Vorabversionen anbieten</string>
+    <string name="settings_pre_detail">Wo eine neuer ist als die Version</string>
+    <string name="settings_device">Dieses Gerät</string>
+    <string name="device_detected">%s, erkannt</string>
+    <string name="settings_self">EsteemWorks %s</string>
+    <string name="settings_catalog">Liste der Apps</string>
+    <string name="settings_privacy">Datenschutz</string>
+    <string name="settings_privacy_detail">Fragt nur GitHub. Sendet nichts über dich.</string>
+    <string name="on">An</string>
+    <string name="off">Aus</string>
+
+    <string name="setup_title">Installationen erlauben</string>
+    <string name="setup_text">Damit Apps installiert und aktualisiert werden können, braucht Android einmal ein Ja: EsteemWorks unter „Unbekannte Apps installieren“ erlauben. Öffnet der Fernseher eine Liste, steht es unter Apps, Spezieller App-Zugriff.</string>
+    <string name="setup_open">Einstellungen des Fernsehers öffnen</string>
+    <string name="setup_later">Nicht jetzt</string>
+
+    <string name="failed_download">Der Download hat nicht geklappt. Bitte das Netz prüfen und es noch einmal versuchen.</string>
+    <string name="failed_no_build">Für dieses Gerät gibt es keine passende Fassung.</string>
+    <string name="failed_hash">Der Download passt nicht zu seiner Version. Es wurde nichts installiert.</string>
+    <string name="failed_package">Der Download ist nicht die App, die er sein soll. Es wurde nichts installiert.</string>
+    <string name="failed_key">Der Download ist mit einem anderen Schlüssel signiert. Es wurde nichts installiert.</string>
+    <string name="failed_android">Android hat es nicht getan. %s</string>
 </resources>

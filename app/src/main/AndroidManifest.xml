@@ -16,6 +16,10 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Sees which of the catalog's apps are installed, however many there are. Outside the Play Store -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <!-- Android 14: the manager stays the update owner of what it installed -->
+    <uses-permission android:name="android.permission.ENFORCE_UPDATE_OWNERSHIP" />
+    <!-- Keeps the daily check planned across a restart of the device -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
         android:banner="@drawable/banner"
@@ -28,6 +32,7 @@
         <activity
             android:name=".AppsActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:screenOrientation="landscape"
             android:configChanges="keyboard|keyboardHidden|navigation|screenSize|screenLayout|orientation">
             <intent-filter>
@@ -41,5 +46,14 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- Android's answers to installations and removals -->
+        <receiver android:name=".InstallStatus" android:exported="false" />
+
+        <!-- The daily check for updates -->
+        <service
+            android:name=".CheckJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>
