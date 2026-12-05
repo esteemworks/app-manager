@@ -5,8 +5,8 @@
 
 .DESCRIPTION
     Run by the author, not by a build. Stops if the key exists: a second key would lock every installed copy out of
-    its updates. At the end it shows the certificate's SHA-256, which goes into .github/workflows/release.yml
-    (CERT_SHA256) and into Andito's Updates.kt (MANAGER_CERT).
+    its updates. It writes the certificate's SHA-256 into .github/workflows/release.yml (CERT_SHA256) and shows it,
+    for Andito's Updates.kt and Laterna's LaternaFamily.java (MANAGER_CERT).
 
     With -Secrets it also puts the key and its password into this repository's GitHub secrets (SIGNING_KEY,
     KEY_STORE_PASSWORD, KEY_PASSWORD, ALIAS) through the GitHub CLI, from memory; nothing is written to a file.
@@ -85,6 +85,17 @@ Das Passwort liegt NICHT hier, sondern in der Windows-Anmeldeinformationsverwalt
 Arbeitskopie, mit der gebaut wird: %USERPROFILE%\.esteemworks\signing\$file
 "@ | Set-Content -Encoding utf8 (Join-Path $keep 'LIESMICH-App-Manager.txt')
 
+# The release workflow learns the certificate at once; committing that change stays with the author.
+$workflow = Join-Path (Split-Path -Parent $PSScriptRoot) '.github\workflows\release.yml'
+if ($sha -match '^[0-9a-f]{64}$' -and (Test-Path $workflow)) {
+    $text = [IO.File]::ReadAllText($workflow)
+    $text = $text -replace 'CERT_SHA256: ""', "CERT_SHA256: $sha"
+    [IO.File]::WriteAllText($workflow, $text, [Text.UTF8Encoding]::new($false))
+    Write-Host "CERT_SHA256 written into .github/workflows/release.yml (not committed)"
+} else {
+    Write-Warning "The certificate's SHA-256 could not be read; set CERT_SHA256 in release.yml by hand"
+}
+
 if ($Secrets) {
     $repo = Split-Path -Parent $PSScriptRoot
     Push-Location $repo
@@ -100,5 +111,5 @@ if ($Secrets) {
 Write-Host ''
 Write-Host "Key made: $keep\$file"
 Write-Host "Certificate SHA-256: $sha"
-Write-Host 'Next: put it into .github/workflows/release.yml (CERT_SHA256) and Andito''s Updates.kt (MANAGER_CERT).'
+Write-Host 'Next: commit release.yml, and give the SHA-256 to Andito (Updates.MANAGER_CERT) and Laterna (LaternaFamily.MANAGER_CERT).'
 Write-Host "Put the password into the password manager too. Shown once here: $password"

@@ -171,7 +171,13 @@ def read_release(source, repo, release):
             continue
         if build["os"] == "android":
             builds.append(android_build(build, assets, name))
+    # Notes are a courtesy: empty ones (a test build without a CHANGELOG section) are left out, not a reason to
+    # drop the release.
     notes = manifest.get("notes")
+    if isinstance(notes, dict) and not str(notes.get("en", "")).strip():
+        notes = None
+    if isinstance(notes, str) and not notes.strip():
+        notes = None
     entry = {
         "version": str(manifest.get("version", release.get("tag_name", "")).lstrip("v")),
         "released": (release.get("published_at") or "")[:10],
@@ -185,6 +191,7 @@ def read_release(source, repo, release):
 
 def build(source):
     apps = []
+    seen_ids, seen_packages = set(), set()
     for repo in sorted(source.repos(), key=lambda r: r["name"].lower()):
         if repo.get("private") or repo.get("archived"):
             continue
@@ -216,6 +223,14 @@ def build(source):
                 releases[channel] = found[1]
         if not releases:
             continue
+        # An id or a package belongs to one repository; a second one claiming it is left out, so the manager can
+        # never mistake one app for another. Repositories are read in name order, so the result is stable.
+        packages = {b["package"] for r in releases.values() for b in r["builds"]}
+        if head["id"] in seen_ids or packages & seen_packages:
+            warn("%s: id %r or one of its packages is already taken by another repository, left out" % (name, head["id"]))
+            continue
+        seen_ids.add(head["id"])
+        seen_packages.update(packages)
         tags = sorted({t for r in releases.values() for b in r["builds"] for t in b["tags"]})
         topics = set(repo.get("topics", []))
         missing = [t for t in tags if t not in topics]

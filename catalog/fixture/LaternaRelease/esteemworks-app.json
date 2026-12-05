@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "id": "laterna",
+  "name": {
+    "en": "Laterna",
+    "de": "Laterna"
+  },
+  "summary": {
+    "en": "YouTube for the TV in the family's look",
+    "de": "YouTube für den Fernseher im Look der Familie"
+  },
+  "version": "32.87.0-test.4",
+  "released": "2026-12-05",
+  "prerelease": true,
+  "notes": {
+    "en": ""
+  },
+  "repository": "esteemworks/Laterna",
+  "builds": [
+    {
+      "os": "android",
+      "tags": [
+        "android-tv",
+        "google-tv"
+      ],
+      "android": {
+        "package": "io.github.esteemworks.laterna",
+        "versionCode": 247700,
+        "minSdk": 28,
+        "certificateSha256": "026542a5379e7d654f076c8a44433ff80484947aeeb0a8581ee2b5bf82d154bc",
+        "replaces": [],
+        "files": [
+          {
+            "abi": "armeabi-v7a",
+            "asset": "Laterna-32.87.0-test.4-armeabi-v7a.apk",
+            "sha256": "d2534fbbba147556417d31fb7eb7b5dbdc2800a938828471342260341312e73a"
+          },
+          {
+            "abi": "arm64-v8a",
+            "asset": "Laterna-32.87.0-test.4-arm64-v8a.apk",
+            "sha256": "ab5efd39c5eafda3f097f9f264f3f288b49231db2131fc897f36c38e50c0bb4f"
+          }
+        ],
+        "banner": "Laterna-banner.png"
+      }
+    }
+  ]
+}

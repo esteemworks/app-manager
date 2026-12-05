@@ -5,24 +5,45 @@
   "apps": [
     {
       "id": "andito",
-      "name": { "en": "Andito Launcher", "de": "Andito Launcher" },
-      "summary": { "en": "A calm home screen for Android TV.", "de": "Ein ruhiger Startbildschirm für Android TV." },
+      "name": {
+        "en": "Andito Launcher",
+        "de": "Andito Launcher"
+      },
+      "summary": {
+        "en": "A calm home screen for Android TV.",
+        "de": "Ein ruhiger Startbildschirm für Android TV."
+      },
       "repository": "esteemworks/andito",
       "releases": {
         "stable": {
           "version": "0.21.0",
           "released": "2026-12-04",
           "page": "https://github.com/esteemworks/andito/releases/tag/v0.21.0",
-          "notes": { "en": "Sample for debug builds: not a real release.", "de": "Beispiel für Debug-Builds, keine echte Version." },
+          "notes": {
+            "en": "Sample for debug builds: not a real release.",
+            "de": "Beispiel für Debug-Builds, keine echte Version."
+          },
           "builds": [
             {
-              "tags": ["android-tv", "google-tv"],
+              "tags": [
+                "android-tv",
+                "google-tv"
+              ],
               "package": "io.github.esteemworks.andito",
               "versionCode": 46,
               "minSdk": 28,
               "certificateSha256": "6a1b667b4ec059291f323f4595b5378cd0b202be12fe603db4c198c880e29794",
-              "replaces": ["local.tvhome"],
-              "files": [ { "abi": "universal", "url": "https://github.com/esteemworks/andito/releases/download/v0.21.0/Andito-0.21.0.apk", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "size": 4200000 } ]
+              "replaces": [
+                "local.tvhome"
+              ],
+              "files": [
+                {
+                  "abi": "universal",
+                  "url": "https://github.com/esteemworks/andito/releases/download/v0.21.0/Andito-0.21.0.apk",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "size": 4200000
+                }
+              ]
             }
           ]
         }
@@ -30,8 +51,14 @@
     },
     {
       "id": "app-manager",
-      "name": { "en": "EsteemWorks", "de": "EsteemWorks" },
-      "summary": { "en": "Installs and updates the family's apps.", "de": "Installiert und aktualisiert die Apps der Familie." },
+      "name": {
+        "en": "EsteemWorks",
+        "de": "EsteemWorks"
+      },
+      "summary": {
+        "en": "Installs and updates the family's apps.",
+        "de": "Installiert und aktualisiert die Apps der Familie."
+      },
       "repository": "esteemworks/app-manager",
       "releases": {
         "stable": {
@@ -40,13 +67,26 @@
           "page": "https://github.com/esteemworks/app-manager/releases/tag/v0.1.0",
           "builds": [
             {
-              "tags": ["android-tv", "google-tv", "fire-tv", "android-phone", "android-tablet"],
+              "tags": [
+                "android-tv",
+                "google-tv",
+                "fire-tv",
+                "android-phone",
+                "android-tablet"
+              ],
               "package": "io.github.esteemworks.apps",
               "versionCode": 1,
               "minSdk": 28,
               "certificateSha256": "0000000000000000000000000000000000000000000000000000000000000000",
               "replaces": [],
-              "files": [ { "abi": "universal", "url": "https://github.com/esteemworks/app-manager/releases/download/v0.1.0/EsteemWorks-0.1.0.apk", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "size": 400000 } ]
+              "files": [
+                {
+                  "abi": "universal",
+                  "url": "https://github.com/esteemworks/app-manager/releases/download/v0.1.0/EsteemWorks-0.1.0.apk",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "size": 400000
+                }
+              ]
             }
           ]
         }
@@ -54,43 +94,75 @@
     },
     {
       "id": "laterna",
-      "name": { "en": "Laterna", "de": "Laterna" },
-      "summary": { "en": "Videos on the big screen, without ads.", "de": "Videos auf dem großen Bildschirm, ohne Werbung." },
+      "name": {
+        "en": "Laterna",
+        "de": "Laterna"
+      },
+      "summary": {
+        "en": "YouTube for the TV in the family's look",
+        "de": "YouTube für den Fernseher im Look der Familie"
+      },
       "repository": "esteemworks/Laterna",
       "releases": {
         "stable": {
-          "version": "32.87.1",
+          "version": "32.87.0",
           "released": "2026-12-01",
-          "page": "https://github.com/esteemworks/Laterna/releases/tag/v32.87.1",
-          "notes": { "en": "Sample for debug builds: not a real release.", "de": "Beispiel für Debug-Builds, keine echte Version." },
+          "page": "https://github.com/esteemworks/Laterna/releases/tag/v32.87.0",
+          "notes": {
+            "en": "Sample for debug builds: not a real release.",
+            "de": "Beispiel für Debug-Builds, keine echte Version."
+          },
           "builds": [
             {
-              "tags": ["android-tv", "google-tv", "fire-tv"],
+              "tags": [
+                "android-tv",
+                "google-tv"
+              ],
               "package": "io.github.esteemworks.laterna",
-              "versionCode": 2477,
+              "versionCode": 247700,
               "minSdk": 28,
-              "certificateSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "certificateSha256": "026542a5379e7d654f076c8a44433ff80484947aeeb0a8581ee2b5bf82d154bc",
               "replaces": [],
               "files": [
-                { "abi": "arm64-v8a", "url": "https://github.com/esteemworks/Laterna/releases/download/v32.87.1/Laterna-32.87.1-arm64-v8a.apk", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "size": 31000000 },
-                { "abi": "armeabi-v7a", "url": "https://github.com/esteemworks/Laterna/releases/download/v32.87.1/Laterna-32.87.1-armeabi-v7a.apk", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "size": 29000000 }
+                {
+                  "abi": "arm64-v8a",
+                  "url": "https://github.com/esteemworks/Laterna/releases/download/v32.87.0/Laterna-32.87.0-arm64-v8a.apk",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "size": 31000000
+                },
+                {
+                  "abi": "armeabi-v7a",
+                  "url": "https://github.com/esteemworks/Laterna/releases/download/v32.87.0/Laterna-32.87.0-armeabi-v7a.apk",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "size": 29000000
+                }
               ]
             }
           ]
         },
         "prerelease": {
-          "version": "32.88.0-beta.1",
+          "version": "32.87.1-beta.1",
           "released": "2026-12-04",
-          "page": "https://github.com/esteemworks/Laterna/releases/tag/v32.88.0-beta.1",
+          "page": "https://github.com/esteemworks/Laterna/releases/tag/v32.87.1-beta.1",
           "builds": [
             {
-              "tags": ["android-tv", "google-tv", "fire-tv"],
+              "tags": [
+                "android-tv",
+                "google-tv"
+              ],
               "package": "io.github.esteemworks.laterna",
-              "versionCode": 2480,
+              "versionCode": 247701,
               "minSdk": 28,
-              "certificateSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+              "certificateSha256": "026542a5379e7d654f076c8a44433ff80484947aeeb0a8581ee2b5bf82d154bc",
               "replaces": [],
-              "files": [ { "abi": "armeabi-v7a", "url": "https://github.com/esteemworks/Laterna/releases/download/v32.88.0-beta.1/Laterna-32.88.0-beta.1-armeabi-v7a.apk", "sha256": "0000000000000000000000000000000000000000000000000000000000000000", "size": 29000000 } ]
+              "files": [
+                {
+                  "abi": "armeabi-v7a",
+                  "url": "https://github.com/esteemworks/Laterna/releases/download/v32.87.1-beta.1/Laterna-32.87.1-beta.1-armeabi-v7a.apk",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                  "size": 29000000
+                }
+              ]
             }
           ]
         }

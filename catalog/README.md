@@ -7,7 +7,7 @@ holds the builder and what it writes.
 | --- | --- |
 | `build_catalog.py` | Reads the public repositories of `esteemworks`, takes the newest release of each that carries `esteemworks-app.json`, checks it and writes `android.json`, `windows.json` and `index.json`. Python's standard library only |
 | `website-workflow.yml` | The workflow that runs it every hour in the website's repository and commits the result for GitHub Pages. Moves there together with a copy of the builder once the author gives the go |
-| `fixture/` | Releases as the GitHub API answers, for a test without the network: `python build_catalog.py --fixture fixture --out <folder>` |
+| `fixture/` | Releases as the GitHub API answers, for a test without the network: `python build_catalog.py --fixture fixture --out <folder>`. Expected: 2 apps, 6 warnings. `LaternaRelease` holds Laterna's real `esteemworks-app.json` from a test run of its workflow (empty notes) and shows that a second repository cannot take an id that is already used |
 
 ## android.json
 
@@ -54,3 +54,5 @@ What the manager reads, from `https://esteemworks.github.io/catalog/android.json
 - A release whose manifest does not pass the checks is left out with a warning in the workflow's log; the newest
   release before it that passes stays in the catalog, so a broken release never takes an app away from the TVs
 - Unknown tags, operating systems and fields are skipped, as section 11 says
+- Empty notes are left out; they are no reason to drop a release
+- An id or package already used by another repository is left out with a warning; repositories are read in name order
