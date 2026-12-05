@@ -3,7 +3,7 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-05)
 
 - First version: the family's apps on this device and those that could be, from the catalog on GitHub
 - Install, update, open and uninstall; each app's page shows what is new and where its source code is
