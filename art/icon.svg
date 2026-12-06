@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108">
+  <!-- The same as the adaptive icon (res/drawable/icon_background.xml and icon_foreground.xml), both layers in one,
+       full bleed and unmasked. Rendered to icon-2048.png by render.py. -->
+  <rect width="108" height="108" fill="#16151A"/>
+  <g transform="translate(-38.8 1.8) scale(0.58)">
+    <path fill="#FF8C4A" d="M128,48h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z"/>
+    <path fill="#D9530B" d="M170,48h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z"/>
+    <path fill="#D9530B" d="M128,94h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z"/>
+    <path fill="none" stroke="#FF8C4A" stroke-width="3"
+      d="M171.5,95.5h19a6.5,6.5 0,0 1,6.5 6.5v19a6.5,6.5 0,0 1,-6.5 6.5h-19a6.5,6.5 0,0 1,-6.5 -6.5v-19a6.5,6.5 0,0 1,6.5 -6.5z"/>
+  </g>
+</svg>

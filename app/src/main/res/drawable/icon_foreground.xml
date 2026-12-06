@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Front layer of the adaptive icon, 108 x 108: the banner's four Ember tiles, scaled into the safe zone (the middle
+     circle of 66) so no mask cuts them. Also the monochrome layer, which Android tints itself. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:translateX="-38.8" android:translateY="1.8" android:scaleX="0.58" android:scaleY="0.58">
+        <path android:fillColor="#FF8C4A" android:pathData="M128,48h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z" />
+        <path android:fillColor="#D9530B" android:pathData="M170,48h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z" />
+        <path android:fillColor="#D9530B" android:pathData="M128,94h22a8,8 0,0 1,8 8v22a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-22a8,8 0,0 1,8 -8z" />
+        <path android:fillColor="#00000000" android:strokeColor="#FF8C4A" android:strokeWidth="3"
+            android:pathData="M171.5,95.5h19a6.5,6.5 0,0 1,6.5 6.5v19a6.5,6.5 0,0 1,-6.5 6.5h-19a6.5,6.5 0,0 1,-6.5 -6.5v-19a6.5,6.5 0,0 1,6.5 -6.5z" />
+    </group>
+</vector>

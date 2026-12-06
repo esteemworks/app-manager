@@ -214,7 +214,10 @@ class AppsActivity : Activity() {
     }
 
     private fun bindStatus() {
-        val updates = entries.count { it.state == State.UPDATE_READY }
+        // The manager's own update counts too: it sits under Settings, and the line must not say all is up to date
+        // while it waits there (seen on the Chromecast with 0.1.0).
+        val self = if (find(Installed.SELF_ID)?.state == State.UPDATE_READY) 1 else 0
+        val updates = entries.count { it.state == State.UPDATE_READY } + self
         val last = Prefs(this).lastCheck
         status.text = when {
             checking -> getString(R.string.status_checking)

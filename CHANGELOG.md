@@ -3,6 +3,11 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
+## 0.1.3 (2026-12-06)
+
+- An icon of its own that fills Google TV's round icons, instead of the banner with white edges around it
+- The status line counts the manager's own update too, which waits under Settings
+
 ## 0.1.2 (2026-12-06)
 
 - Installs an app even when an older copy with another key is still on the TV where it cannot be seen (for a hidden user, say): it is removed first, with Android's question, instead of the install failing
