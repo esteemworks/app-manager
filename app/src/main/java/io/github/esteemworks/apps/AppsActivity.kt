@@ -98,6 +98,9 @@ class AppsActivity : Activity() {
         Installer.listen(changed)
         // Apps may have come and gone while the manager was away, by its hand or another.
         onChange()
+        // Back from the recent apps after a while, the list may be old: a release out since then shows at once
+        // instead of at the next daily check (seen on the Chromecast with Laterna 32.87.3).
+        if (System.currentTimeMillis() - Prefs(this).lastCheck > STALE) refresh()
         waiting?.let { id ->
             if (Installer.mayInstall(this)) {
                 waiting = null
@@ -641,6 +644,9 @@ class AppsActivity : Activity() {
         const val EXTRA_APP = "io.github.esteemworks.extra.APP"
         private const val SETTINGS = "\u0000settings"
         private const val SETUP = "\u0000setup"
+
+        /** How old the list of apps may be when the manager comes back to the front before it asks again. */
+        private const val STALE = 15 * 60 * 1000L
 
         /** What the device can be set to by hand, in the order the row steps through; null is "as detected". */
         private val DEVICES: List<Set<String>?> = listOf(

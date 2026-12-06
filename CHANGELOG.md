@@ -3,6 +3,10 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
+## 0.1.6 (2026-12-06)
+
+- Coming back to the manager after a quarter of an hour or more, it asks for new versions at once, so a release out since then shows without pressing "Check for updates"
+
 ## 0.1.5 (2026-12-06)
 
 - The focus is lit white from the upper left like in the other apps of the family, the warm tone only at its lower right
