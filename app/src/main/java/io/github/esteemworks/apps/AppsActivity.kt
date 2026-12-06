@@ -311,7 +311,7 @@ class AppsActivity : Activity() {
         box.addView(line, LinearLayout.LayoutParams(S.px(320), -2).apply { topMargin = S.px(8) })
         val bind = {
             line.text = progressText(id) ?: stateText(entry)
-            line.setTextColor(if (entry.state == State.UPDATE_READY || Installer.progress(id) != null) Look.FOCUS else Look.TEXT_SOFT)
+            line.setTextColor(if (entry.state == State.UPDATE_READY || Installer.progress(id) != null) Look.MARK else Look.TEXT_SOFT)
         }
         bind()
         follow += bind

@@ -47,8 +47,11 @@ object Look {
     val TEXT_SOFT = Color.rgb(200, 200, 200)
     val TEXT_FAINT = Color.rgb(150, 150, 156)
     val TONE = Color.rgb(218, 83, 21)
-    val FOCUS = Color.rgb(235, 160, 126)
+    /** The focus edge's light end is white, as in tv/STYLESHEET.md; only its lower right runs into Ember. */
+    const val FOCUS = Color.WHITE
     val FOCUS_END = Color.rgb(233, 152, 115)
+    /** Ember lightened for text that marks something waiting (an update, an install under way). */
+    val MARK = Color.rgb(235, 160, 126)
     val FILL = Color.rgb(170, 65, 16)
     val GLOW = Color.argb(158, 226, 121, 72)
     const val GLASS_TINT = 0xA81A1A1E.toInt()
