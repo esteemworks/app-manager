@@ -82,4 +82,12 @@
     <string name="failed_key">The download is signed with another key. Nothing was installed.</string>
     <string name="failed_conflict">Another copy of this app, signed with another key, is still on this TV. Uninstalling it under Settings, Apps lets the app install.</string>
     <string name="failed_android">Android did not do it. %s</string>
+    <string name="facts_title">Details</string>
+    <string name="fact_installed">Installed</string>
+    <string name="fact_newest">Newest</string>
+    <string name="fact_pre">%s, pre-release</string>
+    <string name="fact_device">This device</string>
+    <string name="settings_about">About this app</string>
+    <string name="fact_version">Version</string>
+    <string name="fact_current">%s, up to date</string>
 </resources>

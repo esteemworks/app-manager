@@ -3,6 +3,13 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
+## 0.1.4 (2026-12-06)
+
+- Versions, the device and privacy are plain facts at the end of a page, no longer rows that looked reachable while the remote skipped them
+- The manager's own update is the first row of Settings while it waits
+- What to know before installing stands plainly under the title, without a card that looked like a button
+- Buttons and badges have rounded corners instead of round ends
+
 ## 0.1.3 (2026-12-06)
 
 - An icon of its own that fills Google TV's round icons, instead of the banner with white edges around it

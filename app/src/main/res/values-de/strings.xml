@@ -81,4 +81,12 @@
     <string name="failed_key">Der Download ist mit einem anderen Schlüssel signiert. Es wurde nichts installiert.</string>
     <string name="failed_conflict">Auf dem Fernseher ist noch eine andere Fassung dieser App, mit einem anderen Schlüssel signiert. Wer sie unter Einstellungen, Apps deinstalliert, kann die App installieren.</string>
     <string name="failed_android">Android hat es nicht getan. %s</string>
+    <string name="facts_title">Details</string>
+    <string name="fact_installed">Installiert</string>
+    <string name="fact_newest">Neueste</string>
+    <string name="fact_pre">%s, Vorabversion</string>
+    <string name="fact_device">Dieses Gerät</string>
+    <string name="settings_about">Über diese App</string>
+    <string name="fact_version">Version</string>
+    <string name="fact_current">%s, aktuell</string>
 </resources>

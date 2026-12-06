@@ -209,7 +209,8 @@ class AppsActivity : Activity() {
         gravity = Gravity.CENTER
         minHeight = S.px(64)
         setPadding(S.px(30), 0, S.px(30), 0)
-        focusLook(Look.LAYER, S.f(32f))
+        // A rectangle with rounded corners, never a pill (tv/STYLESHEET.md, Rules): a third of its 64 at most.
+        focusLook(Look.LAYER, S.f(20f))
         setOnClickListener { action() }
     }
 
@@ -297,8 +298,8 @@ class AppsActivity : Activity() {
         picture.addView(banner(entry, 320), FrameLayout.LayoutParams(S.px(320), S.px(180)))
         if (entry.state == State.UPDATE_READY || entry.release === entry.app.prerelease) {
             val text = getString(if (entry.state == State.UPDATE_READY) R.string.badge_update else R.string.badge_pre)
-            val badge = label(this, text, 20, Look.TEXT, 700).apply {
-                background = plate(Look.TONE, S.f(14f))
+            val badge = label(this, text, 24, Look.TEXT, 700).apply {
+                background = plate(Look.TONE, S.f(10f))
                 setPadding(S.px(14), S.px(6), S.px(14), S.px(6))
             }
             picture.addView(badge, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { topMargin = S.px(10); rightMargin = S.px(10) })
@@ -405,18 +406,37 @@ class AppsActivity : Activity() {
         if (!line.isNullOrBlank()) sheet.addView(label(this, line, 26, Look.TEXT_SOFT, 500).apply { setLineSpacing(0f, 1.2f) }, wrap().apply { topMargin = S.px(14) })
     }
 
+    /** What to know before acting, plain under the title: a card around it looked like a row the remote could reach. */
     private fun hint(text: String) {
-        sheet.addView(label(this, text, 24, Look.TEXT_SOFT, 500).apply {
+        sheet.addView(label(this, text, 26, Look.TEXT_SOFT, 500).apply {
             setLineSpacing(0f, 1.25f)
-            background = plate(Look.LAYER, S.f(20f), Look.LAYER_LINE, S.px(2))
-            setPadding(S.px(28), S.px(22), S.px(28), S.px(22))
-        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = S.px(24) })
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = S.px(20) })
+    }
+
+    /**
+     * Readouts after every control (tv/STYLESHEET.md, Readouts): plain text on the glass, a label and its value, no card
+     * or plate, so nothing looks reachable that the remote skips. The list shows them once the last control has the focus.
+     */
+    private fun facts(title: String, lines: List<Pair<String, String>>) {
+        if (lines.isEmpty()) return
+        sheet.addView(label(this, title, 24, Look.TEXT_SOFT, 700), wrap().apply { topMargin = S.px(40); leftMargin = S.px(28) })
+        lines.forEach { (name, value) ->
+            sheet.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                // The label stands at the value's first line, also when the value runs to two.
+                gravity = Gravity.TOP
+                minimumHeight = S.px(56)
+                setPadding(S.px(28), S.px(12), S.px(28), S.px(8))
+                addView(label(context, name, 24, Look.TEXT_SOFT, 500), LinearLayout.LayoutParams(S.px(250), -2).apply { topMargin = S.px(3) })
+                addView(label(context, value, 28, Look.TEXT, 500).apply { setLineSpacing(0f, 1.2f) }, LinearLayout.LayoutParams(0, -2, 1f))
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
     }
 
     /** A row of a sheet, at least 88 px high: what it does on the left, a detail on the right. */
     private fun row(
         key: String, title: () -> String, detail: () -> String? = { null }, top: Int = 12,
-        note: String? = null, action: (() -> Unit)?,
+        note: String? = null, action: () -> Unit,
     ): View {
         val name = label(this, "", 30, Look.TEXT, 600)
         val more = label(this, "", 24, Look.TEXT_SOFT, 500).apply { gravity = Gravity.END; maxWidth = S.px(420) }
@@ -436,12 +456,8 @@ class AppsActivity : Activity() {
                 }, LinearLayout.LayoutParams(0, -2, 1f))
             }
             addView(more, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = S.px(20) })
-            if (action != null) {
-                focusLook(Look.LAYER, S.f(22f))
-                setOnClickListener { action() }
-            } else {
-                background = plate(Color.TRANSPARENT, S.f(22f))
-            }
+            focusLook(Look.LAYER, S.f(22f))
+            setOnClickListener { action() }
         }
         val bind = {
             name.text = title()
@@ -464,14 +480,7 @@ class AppsActivity : Activity() {
         openSheet(id)
         notesShown = keepNotes
         sheet.addView(banner(entry, 384), LinearLayout.LayoutParams(S.px(384), S.px(216)).apply { bottomMargin = S.px(32) })
-        val versions = listOfNotNull(
-            entry.installedVersion?.let { getString(R.string.detail_installed, it) },
-            entry.release?.version?.let {
-                getString(if (entry.release === entry.app.prerelease) R.string.state_version_pre else R.string.state_version, it)
-            },
-        ).joinToString(", ") + "\n" + Device.describe(this)
         heading(entry.app.name.get(), entry.app.summary.get())
-        sheet.addView(label(this, versions, 22, Look.TEXT_FAINT, 500), wrap().apply { topMargin = S.px(14) })
         when (entry.state) {
             State.OTHER_SOURCE -> hint(getString(R.string.hint_other))
             State.OLD_ID -> hint(getString(R.string.hint_old))
@@ -520,7 +529,8 @@ class AppsActivity : Activity() {
                 if (Installer.busy(id)) Installer.askAgain(this, id) else Installer.uninstall(this, id, old.packageName)
             }
         }
-        row("notes", { getString(R.string.action_notes) }, { entry.release?.released?.ifBlank { null } }, top) {
+        row("source", { getString(R.string.action_source) }, { entry.app.sourceUrl.removePrefix("https://") }, top) { browse(entry.app.sourceUrl) }
+        row("notes", { getString(R.string.action_notes) }, { entry.release?.released?.ifBlank { null } }) {
             notesShown = !notesShown
             showApp(id)
             sheet.findViewWithTag<View>("row:notes")?.requestFocus()
@@ -532,7 +542,13 @@ class AppsActivity : Activity() {
                 setPadding(S.px(28), S.px(8), S.px(28), S.px(8))
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = S.px(8) })
         }
-        row("source", { getString(R.string.action_source) }, { entry.app.sourceUrl.removePrefix("https://") }) { browse(entry.app.sourceUrl) }
+        facts(getString(R.string.facts_title), listOfNotNull(
+            entry.installedVersion?.let { getString(R.string.fact_installed) to it },
+            entry.release?.version?.let {
+                getString(R.string.fact_newest) to if (entry.release === entry.app.prerelease) getString(R.string.fact_pre, it) else it
+            },
+            getString(R.string.fact_device) to Device.describe(this),
+        ))
         (sheet.findViewWithTag<View>("row:primary") ?: sheet.findViewWithTag("row:open") ?: sheet.findViewWithTag("row:notes"))?.requestFocus()
     }
 
@@ -571,7 +587,15 @@ class AppsActivity : Activity() {
         val prefs = Prefs(this)
         openSheet(SETTINGS)
         heading(getString(R.string.settings), null)
-        row("auto", { getString(R.string.settings_auto) }, { onOff(prefs.auto) }, 40, note = getString(R.string.settings_auto_detail)) {
+        val self = catalog?.apps?.firstOrNull { it.id == Installed.SELF_ID }?.let { Installed.entry(this, it) }
+        // The own update is a control and comes first while it waits; once up to date it is a readout at the end.
+        val selfReady = self?.state == State.UPDATE_READY || Installer.progress(Installed.SELF_ID) != null
+        if (selfReady && self != null) {
+            row("self", { getString(R.string.settings_self, BuildConfig.VERSION_NAME) }, {
+                progressText(Installed.SELF_ID) ?: getString(R.string.action_update, self.release?.version)
+            }, 40) { start(self) }
+        }
+        row("auto", { getString(R.string.settings_auto) }, { onOff(prefs.auto) }, if (selfReady) 12 else 40, note = getString(R.string.settings_auto_detail)) {
             prefs.auto = !prefs.auto
             sheetFollow.forEach { it() }
         }
@@ -586,18 +610,16 @@ class AppsActivity : Activity() {
             signature = ""
             onChange()
         }
-        val self = catalog?.apps?.firstOrNull { it.id == Installed.SELF_ID }?.let { Installed.entry(this, it) }
-        row("self", { getString(R.string.settings_self, BuildConfig.VERSION_NAME) }, {
-            progressText(Installed.SELF_ID) ?: if (self?.state == State.UPDATE_READY) getString(R.string.action_update, self.release?.version)
-            else getString(R.string.state_up_to_date)
-        }, 28, action = if (self?.state == State.UPDATE_READY) ({ start(self) }) else null)
         row("catalog", { getString(R.string.settings_catalog) }, {
             if (checking) getString(R.string.status_checking)
             else prefs.lastCheck.takeIf { it > 0 }?.let { getString(R.string.status_checked, `when`(it)) } ?: getString(R.string.status_never)
         }) { refresh() }
         row("source", { getString(R.string.action_source) }, { "github.com/esteemworks/app-manager" }) { browse("https://github.com/esteemworks/app-manager") }
-        row("privacy", { getString(R.string.settings_privacy) }, { getString(R.string.settings_privacy_detail) }, action = null)
-        sheet.findViewWithTag<View>("row:auto")?.requestFocus()
+        facts(getString(R.string.settings_about), listOf(
+            getString(R.string.fact_version) to if (selfReady) BuildConfig.VERSION_NAME else getString(R.string.fact_current, BuildConfig.VERSION_NAME),
+            getString(R.string.settings_privacy) to getString(R.string.settings_privacy_detail),
+        ))
+        (sheet.findViewWithTag<View>("row:self") ?: sheet.findViewWithTag("row:auto"))?.requestFocus()
     }
 
     private fun onOff(on: Boolean) = getString(if (on) R.string.on else R.string.off)

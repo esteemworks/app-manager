@@ -84,6 +84,25 @@ fun mix(a: Int, b: Int, t: Float): Int = Color.argb(
 class KeepScroll(context: Context, private val margin: Int) : ScrollView(context) {
     init { isVerticalScrollBarEnabled = false }
 
+    /**
+     * With the focus on the last control the list shows its end, so the readouts after it are seen
+     * (tv/STYLESHEET.md, "Controls first, readouts after"); the focused control itself stays on the screen.
+     */
+    override fun requestChildFocus(child: View, focused: View) {
+        super.requestChildFocus(child, focused)
+        val all = ArrayList<View>()
+        getChildAt(0)?.addFocusables(all, View.FOCUS_DOWN)
+        if (all.isEmpty() || all.last() !== focused) return
+        post {
+            val content = getChildAt(0) ?: return@post
+            val box = Rect()
+            focused.getDrawingRect(box)
+            offsetDescendantRectToMyCoords(focused, box)
+            val end = (content.height - height).coerceAtLeast(0)
+            smoothScrollTo(0, minOf(end, (box.top - margin).coerceAtLeast(0)).coerceAtLeast(scrollY))
+        }
+    }
+
     override fun computeScrollDeltaToGetChildRectOnScreen(rect: Rect): Int =
         super.computeScrollDeltaToGetChildRectOnScreen(Rect(rect.left, rect.top - margin, rect.right, rect.bottom + margin))
 }
