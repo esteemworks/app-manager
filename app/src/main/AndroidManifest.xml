@@ -8,7 +8,7 @@
 
     <!-- Only GitHub: the catalog on esteemworks.github.io and the APKs from the apps' releases -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- The daily check waits for an unmetered network; Android 14 refuses such a job without this -->
+    <!-- The check for updates waits for an unmetered network; Android 14 refuses such a job without this -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Installs and updates the family's apps; Android asks the user once -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -20,7 +20,7 @@
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <!-- Android 14: the manager stays the update owner of what it installed -->
     <uses-permission android:name="android.permission.ENFORCE_UPDATE_OWNERSHIP" />
-    <!-- Keeps the daily check planned across a restart of the device -->
+    <!-- Plans the check for updates again after a restart of the device -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
@@ -53,7 +53,15 @@
         <!-- Android's answers to installations and removals -->
         <receiver android:name=".InstallStatus" android:exported="false" />
 
-        <!-- The daily check for updates -->
+        <!-- Plans the check for updates after a restart and after the manager's own update -->
+        <receiver android:name=".Planner" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The check for updates every 6 hours -->
         <service
             android:name=".CheckJob"
             android:exported="false"

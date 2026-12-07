@@ -57,7 +57,7 @@
     <string name="hint_not_here">No build of this app fits this device: %s.</string>
 
     <string name="settings_auto">Install updates automatically</string>
-    <string name="settings_auto_detail">Once a day, for apps installed here</string>
+    <string name="settings_auto_detail">In the background while the TV rests, never the app in use</string>
     <string name="settings_pre">Offer pre-releases</string>
     <string name="settings_pre_detail">When there is one newer than the current version</string>
     <string name="settings_device">This device</string>
@@ -90,4 +90,7 @@
     <string name="settings_about">About this app</string>
     <string name="fact_version">Version</string>
     <string name="fact_current">%s, up to date</string>
+    <string name="state_update_ask">Update %s, Android asks once</string>
+    <string name="hint_ask">This copy was not installed by EsteemWorks, so Android asks once before its update. After that EsteemWorks updates it on its own, while the TV rests.</string>
+    <string name="device_choice_line">Which builds of the apps fit. As detected is right unless the device was taken for another kind.</string>
 </resources>

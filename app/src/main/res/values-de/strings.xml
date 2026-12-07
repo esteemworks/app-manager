@@ -56,7 +56,7 @@
     <string name="hint_not_here">Für dieses Gerät gibt es keine passende Fassung: %s.</string>
 
     <string name="settings_auto">Updates automatisch installieren</string>
-    <string name="settings_auto_detail">Einmal am Tag, für hier installierte Apps</string>
+    <string name="settings_auto_detail">Im Hintergrund, während der Fernseher ruht, nie die App in Benutzung</string>
     <string name="settings_pre">Vorabversionen anbieten</string>
     <string name="settings_pre_detail">Wenn es eine gibt, die neuer ist als die aktuelle Version</string>
     <string name="settings_device">Dieses Gerät</string>
@@ -89,4 +89,7 @@
     <string name="settings_about">Über diese App</string>
     <string name="fact_version">Version</string>
     <string name="fact_current">%s, aktuell</string>
+    <string name="state_update_ask">Update %s, Android fragt einmal</string>
+    <string name="hint_ask">Diese Fassung hat nicht EsteemWorks installiert, deshalb fragt Android vor ihrem Update einmal nach. Danach aktualisiert EsteemWorks sie von selbst, während der Fernseher ruht.</string>
+    <string name="device_choice_line">Welche Fassungen der Apps passen. Wie erkannt stimmt, außer das Gerät wurde für eine andere Art gehalten.</string>
 </resources>

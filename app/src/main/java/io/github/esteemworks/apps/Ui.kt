@@ -1,6 +1,7 @@
 package io.github.esteemworks.apps
 
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -23,6 +24,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.TypedValue
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -83,9 +85,81 @@ fun mix(a: Int, b: Int, t: Float): Int = Color.argb(
 /**
  * A vertical list that scrolls a focused child fully into view with room to spare: without it the focus plate of the
  * last tile stops at the glass edge, where the rounded corner cuts it (seen on a Grundig, Android 11).
+ *
+ * Content never ends at a cut (tv/STYLESHEET.md): what runs past the list's [top] or [bottom] edge fades into the
+ * glass, the top one growing to its full length over the first 24 of scrolling, each only while something lies past
+ * it. A long list shows where one is with a thin track at the glass's inner end edge while it moves (Scroll track).
  */
-class KeepScroll(context: Context, private val margin: Int) : ScrollView(context) {
-    init { isVerticalScrollBarEnabled = false }
+class KeepScroll(
+    context: Context,
+    private val margin: Int,
+    private val top: Int = 0,
+    private val bottom: Int = 0,
+) : ScrollView(context) {
+    private val track = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bar = RectF()
+    private var shown = 0f
+    private var fade: ValueAnimator? = null
+    private val hide = Runnable {
+        fade = ValueAnimator.ofFloat(shown, 0f).apply {
+            duration = 300
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { shown = it.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
+
+    init {
+        isVerticalScrollBarEnabled = false
+        if (top > 0 || bottom > 0) {
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(maxOf(top, bottom))
+        }
+    }
+
+    private fun past(): Int = ((getChildAt(0)?.bottom ?: 0) - scrollY - height).coerceAtLeast(0)
+
+    override fun getTopFadingEdgeStrength(): Float {
+        if (top == 0 || scrollY <= 0) return 0f
+        return (scrollY / S.f(24f)).coerceAtMost(1f) * top / verticalFadingEdgeLength
+    }
+
+    override fun getBottomFadingEdgeStrength(): Float {
+        val left = past()
+        if (bottom == 0 || left <= 0) return 0f
+        return (left / S.f(24f)).coerceAtMost(1f) * bottom / verticalFadingEdgeLength
+    }
+
+    override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+        super.onScrollChanged(l, t, oldl, oldt)
+        if (t == oldt) return
+        fade?.cancel()
+        shown = 1f
+        removeCallbacks(hide)
+        postDelayed(hide, 1000)
+    }
+
+    override fun draw(canvas: Canvas) {
+        super.draw(canvas)
+        val content = getChildAt(0)?.height ?: return
+        if (shown <= 0f || content <= height) return
+        // 4 wide, 22 in from the glass's inner end edge, from 44 below the list's top to clear of its lower fade.
+        val w = S.f(4f)
+        val x = width - S.f(22f) - w
+        val from = scrollY + S.f(44f)
+        val to = scrollY + height - maxOf(bottom.toFloat(), S.f(24f))
+        if (to - from < S.f(96f)) return
+        val r = w / 2
+        track.color = Color.argb((0x1F * shown).roundToInt(), 255, 255, 255)
+        bar.set(x, from, x + w, to)
+        canvas.drawRoundRect(bar, r, r, track)
+        val span = to - from
+        val grip = (span * height / content).coerceAtLeast(S.f(48f))
+        val at = from + (span - grip) * scrollY / (content - height).coerceAtLeast(1)
+        track.color = Color.argb((0x8C * shown).roundToInt(), 255, 255, 255)
+        bar.set(x, at, x + w, at + grip)
+        canvas.drawRoundRect(bar, r, r, track)
+    }
 
     /**
      * With the focus on the last control the list shows its end, so the readouts after it are seen

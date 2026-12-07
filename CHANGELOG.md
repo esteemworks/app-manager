@@ -3,6 +3,14 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
+## 0.1.7 (2026-12-07)
+
+- Updates install on their own: the manager checks every 6 hours, also after a restart of the TV, and installs while the TV rests, never into the app in use. While the manager is open, the other apps' updates go at once
+- An app Android will update only with a question says so on its tile and its page; after that one confirmed update the manager updates it on its own
+- Lists fade at their edges instead of ending in a cut, and a long list shows a thin track while it moves
+- The title of a page stays in place while its rows scroll
+- "This device" opens a page of choices with the one in use checked, instead of stepping through them on each press
+
 ## 0.1.6 (2026-12-06)
 
 - Coming back to the manager after a quarter of an hour or more, it asks for new versions at once, so a release out since then shows without pressing "Check for updates"

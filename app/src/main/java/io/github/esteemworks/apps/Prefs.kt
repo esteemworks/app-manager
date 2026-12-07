@@ -6,7 +6,7 @@ import android.content.Context
 class Prefs(context: Context) {
     private val p = context.applicationContext.getSharedPreferences("manager", Context.MODE_PRIVATE)
 
-    /** Install updates of apps this manager installed, without a question, once a day. On by default. */
+    /** Install updates of apps this manager installed, without a question, in the background while the TV rests. On by default. */
     var auto: Boolean
         get() = p.getBoolean("auto", true)
         set(v) = p.edit().putBoolean("auto", v).apply()

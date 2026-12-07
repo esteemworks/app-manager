@@ -29,7 +29,7 @@ catalog on GitHub. One app on the TV, and the others come from here. Made with A
   (installs the new one beside it, then offers to remove the old one), not for this device
 - **Checks:** every download against its SHA-256, its package name and its signing certificate before Android sees
   it ([SECURITY.md](SECURITY.md))
-- **Updates:** once a day with a network, the apps it installed itself, without a question on Android 12 and later.
+- **Updates:** every 6 hours with a network, and after a restart, the apps it installed itself, without a question on Android 12 and later; installed while the TV rests (screen off), never into the app in use, and at once while the manager is open.
   Itself last. Switchable under Settings
 - **Device:** tags of section 11 from what the device reports (Android TV, Google TV, Fire TV, car, phone, tablet);
   settable by hand
@@ -44,7 +44,7 @@ catalog on GitHub. One app on the TV, and the others come from here. Made with A
 | `Device.kt` | The device's tags and the build and file that fit it |
 | `Installed.kt` | What is on the device, per app: state, installed version, whether updates can be silent |
 | `Installer.kt` | Download, checks, Android's installer session, removal, reinstall |
-| `CheckJob.kt` | The daily check |
+| `CheckJob.kt` | The check for updates every 6 hours, and `Planner`, which plans it after a restart and an update |
 | `AppsActivity.kt`, `Ui.kt` | The screen, the sheets and the drawing |
 
 ## Build

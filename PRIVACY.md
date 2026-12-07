@@ -7,8 +7,8 @@ stays on the device. It talks to GitHub only, and sends nothing about you.
 
 | Host | When | What it is for |
 | --- | --- | --- |
-| `esteemworks.github.io` | When the app opens, when you choose "Check for updates", and once a day in the background (on an unmetered network) | The family's catalog, `catalog/android.json`: which apps exist and where their files are |
-| `github.com` and GitHub's download host `objects.githubusercontent.com` | When you install or update an app, and once a day for automatic updates (on by default, switchable under Settings) | The app's APK and its banner from the app's release |
+| `esteemworks.github.io` | When the app opens, when you choose "Check for updates", and every 6 hours in the background (on an unmetered network) | The family's catalog, `catalog/android.json`: which apps exist and where their files are |
+| `github.com` and GitHub's download host `objects.githubusercontent.com` | When you install or update an app, and in the background for automatic updates (on by default, switchable under Settings) | The app's APK and its banner from the app's release |
 
 Only the requests themselves are sent, with the app's name and version as the user agent. GitHub sees your network's
 address, as with any visit. No identifier, no cookie, no list of your apps.

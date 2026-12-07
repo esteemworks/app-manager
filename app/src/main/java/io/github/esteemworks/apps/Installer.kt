@@ -97,7 +97,7 @@ object Installer {
         Thread { work(app, entry) }.start()
     }
 
-    /** The same as [install], on the calling thread: for the daily check, which must not end before the work. */
+    /** The same as [install], on the calling thread: for the check in the background, which must not end before the work. */
     fun installHere(context: Context, entry: Entry) {
         if (begin(entry.app.id, Progress.Downloading(0))) work(context, entry)
     }

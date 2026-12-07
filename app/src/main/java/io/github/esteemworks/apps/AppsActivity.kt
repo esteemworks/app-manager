@@ -32,6 +32,8 @@ class AppsActivity : Activity() {
     private lateinit var panel: LinearLayout
     private lateinit var layer: FrameLayout
     private lateinit var sheet: LinearLayout
+    /** The open sheet's head: its title and line stand fixed above the list (tv/STYLESHEET.md, "The head stays"). */
+    private lateinit var head: LinearLayout
 
     private var catalog: Catalog? = null
     private var entries: List<Entry> = emptyList()
@@ -99,7 +101,7 @@ class AppsActivity : Activity() {
         // Apps may have come and gone while the manager was away, by its hand or another.
         onChange()
         // Back from the recent apps after a while, the list may be old: a release out since then shows at once
-        // instead of at the next daily check (seen on the Chromecast with Laterna 32.87.3).
+        // instead of at the next check in the background (seen on the Chromecast with Laterna 32.87.3).
         if (System.currentTimeMillis() - Prefs(this).lastCheck > STALE) refresh()
         waiting?.let { id ->
             if (Installer.mayInstall(this)) {
@@ -125,7 +127,7 @@ class AppsActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (open != null) closeSheet() else @Suppress("DEPRECATION") super.onBackPressed()
+        if (open == DEVICE) backToSettings() else if (open != null) closeSheet() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
     // The data
@@ -151,9 +153,20 @@ class AppsActivity : Activity() {
                 if (fresh != null) catalog = fresh
                 signature = ""
                 onChange()
+                updateOthers()
                 asked?.let { id -> if (entries.any { it.app.id == id }) { asked = null; showApp(id) } }
             }
         }.start()
+    }
+
+    /**
+     * While the manager is in front no other app is, so the updates Android allows without a question go at once
+     * (tv/STYLESHEET.md, "Updates install on their own"). The manager's own waits for the background or its row.
+     */
+    private fun updateOthers() {
+        if (!Prefs(this).auto || android.os.Build.VERSION.SDK_INT < 31 || !Installer.mayInstall(this)) return
+        entries.filter { it.state == State.UPDATE_READY && it.silent && !Installer.busy(it.app.id) }
+            .forEach { Installer.install(this, it) }
     }
 
     private fun onChange() {
@@ -196,7 +209,9 @@ class AppsActivity : Activity() {
             rightMargin = S.px(96); topMargin = S.px(76)
         })
         val glass = Glass(this, S.f(36f))
-        val scroll = KeepScroll(this, S.px(40)).apply { isFillViewport = true }
+        // The shelf fades 24 at the top and 48 at the bottom of the glass (tv/STYLESHEET.md, Edge fades); the fade
+        // keeps the focused tile clear of the edge, so a small margin is enough.
+        val scroll = KeepScroll(this, S.px(8), top = S.px(24), bottom = S.px(48)).apply { isFillViewport = true }
         panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(S.px(40), S.px(32), S.px(40), S.px(32))
@@ -282,6 +297,9 @@ class AppsActivity : Activity() {
         list.forEach { row.addView(tile(it), wrap().apply { rightMargin = S.px(16) }) }
         val scroll = HorizontalScrollView(this).apply {
             isHorizontalScrollBarEnabled = false
+            // A row longer than the glass fades 48 at the side where more lies (tv/STYLESHEET.md, Edge fades).
+            isHorizontalFadingEdgeEnabled = true
+            setFadingEdgeLength(S.px(48))
             clipToPadding = false
             addView(row)
         }
@@ -343,7 +361,8 @@ class AppsActivity : Activity() {
 
     private fun stateText(entry: Entry): String = when (entry.state) {
         State.UP_TO_DATE -> getString(R.string.state_up_to_date)
-        State.UPDATE_READY -> getString(R.string.state_update, entry.release?.version)
+        // Where Android will ask, the tile says so, so an update that does not come on its own is not a riddle.
+        State.UPDATE_READY -> getString(if (entry.silent) R.string.state_update else R.string.state_update_ask, entry.release?.version)
         State.NOT_INSTALLED, State.HIDDEN_COPY -> getString(R.string.state_version, entry.release?.version)
         State.OTHER_SOURCE -> getString(R.string.state_other)
         State.OLD_ID -> getString(R.string.state_old)
@@ -366,13 +385,22 @@ class AppsActivity : Activity() {
         layer.removeAllViews()
         layer.setBackgroundColor(alpha(Color.BLACK, 0.55f))
         val glass = Glass(this, S.f(36f), sheen = true).apply { isClickable = true }
-        val scroll = KeepScroll(this, S.px(40))
+        // Sheets fade 40 at the top (full after 24 of scrolling) and 56 at the bottom (tv/STYLESHEET.md, Edge fades).
+        val scroll = KeepScroll(this, S.px(8), top = S.px(40), bottom = S.px(56))
+        head = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(S.px(56), S.px(56), S.px(56), S.px(8))
+        }
         sheet = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(S.px(56), S.px(56), S.px(56), S.px(56))
+            setPadding(S.px(56), S.px(16), S.px(56), S.px(56))
         }
         scroll.addView(sheet)
-        glass.addView(scroll, FrameLayout.LayoutParams(-1, -1))
+        glass.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(head, LinearLayout.LayoutParams(-1, -2))
+            addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        }, FrameLayout.LayoutParams(-1, -1))
         layer.addView(glass, FrameLayout.LayoutParams(S.px(880), -1, Gravity.END).apply {
             topMargin = S.px(24); bottomMargin = S.px(24); rightMargin = S.px(24)
         })
@@ -398,6 +426,7 @@ class AppsActivity : Activity() {
         val focusedRow = sheet.findFocus()?.tag as? String
         when (what) {
             SETTINGS -> showSettings()
+            DEVICE -> showDevice()
             SETUP -> return
             else -> if (entries.any { it.app.id == what }) showApp(what) else closeSheet()
         }
@@ -405,8 +434,8 @@ class AppsActivity : Activity() {
     }
 
     private fun heading(title: String, line: String?) {
-        sheet.addView(label(this, title, 52, Look.TEXT, 800))
-        if (!line.isNullOrBlank()) sheet.addView(label(this, line, 26, Look.TEXT_SOFT, 500).apply { setLineSpacing(0f, 1.2f) }, wrap().apply { topMargin = S.px(14) })
+        head.addView(label(this, title, 52, Look.TEXT, 800))
+        if (!line.isNullOrBlank()) head.addView(label(this, line, 26, Look.TEXT_SOFT, 500).apply { setLineSpacing(0f, 1.2f) }, wrap().apply { topMargin = S.px(14) })
     }
 
     /** What to know before acting, plain under the title: a card around it looked like a row the remote could reach. */
@@ -489,6 +518,7 @@ class AppsActivity : Activity() {
             State.OLD_ID -> hint(getString(R.string.hint_old))
             State.NOT_FOR_THIS_DEVICE -> hint(getString(R.string.hint_not_here, Device.describe(this)))
             State.HIDDEN_COPY -> hint(getString(R.string.hint_hidden))
+            State.UPDATE_READY -> if (!entry.silent && android.os.Build.VERSION.SDK_INT >= 31) hint(getString(R.string.hint_ask))
             else -> Unit
         }
         val pkg = entry.installed?.packageName
@@ -607,12 +637,8 @@ class AppsActivity : Activity() {
             signature = ""
             onChange()
         }
-        row("device", { getString(R.string.settings_device) }, { deviceName(prefs.deviceTags) }) {
-            val i = DEVICES.indexOfFirst { it == prefs.deviceTags }
-            prefs.deviceTags = DEVICES[(i + 1) % DEVICES.size]
-            signature = ""
-            onChange()
-        }
+        // More than two values: a page of choices, never a row that steps through them (tv/STYLESHEET.md, "No setting cycles").
+        row("device", { getString(R.string.settings_device) }, { deviceName(prefs.deviceTags) }) { showDevice() }
         row("catalog", { getString(R.string.settings_catalog) }, {
             if (checking) getString(R.string.status_checking)
             else prefs.lastCheck.takeIf { it > 0 }?.let { getString(R.string.status_checked, `when`(it)) } ?: getString(R.string.status_never)
@@ -626,6 +652,28 @@ class AppsActivity : Activity() {
     }
 
     private fun onOff(on: Boolean) = getString(if (on) R.string.on else R.string.off)
+
+    /** The kinds of device to choose from, every one named, the one in use checked and focused. */
+    private fun showDevice() {
+        val prefs = Prefs(this)
+        openSheet(DEVICE)
+        heading(getString(R.string.settings_device), getString(R.string.device_choice_line))
+        DEVICES.forEachIndexed { i, tags ->
+            row("device:$i", { deviceName(tags) }, { if (tags == prefs.deviceTags) "✓" else null }, if (i == 0) 32 else 12) {
+                prefs.deviceTags = tags
+                backToSettings()
+                signature = ""
+                onChange()
+            }
+        }
+        sheet.findViewWithTag<View>("row:device:${DEVICES.indexOf(prefs.deviceTags).coerceAtLeast(0)}")?.requestFocus()
+    }
+
+    /** Back from a page of Settings lands on the row it was opened from. */
+    private fun backToSettings() {
+        showSettings()
+        sheet.findViewWithTag<View>("row:device")?.requestFocus()
+    }
 
     private fun deviceName(tags: Set<String>?): String {
         fun name(t: Set<String>) = when {
@@ -644,6 +692,7 @@ class AppsActivity : Activity() {
         const val EXTRA_APP = "io.github.esteemworks.extra.APP"
         private const val SETTINGS = "\u0000settings"
         private const val SETUP = "\u0000setup"
+        private const val DEVICE = "\u0000device"
 
         /** How old the list of apps may be when the manager comes back to the front before it asks again. */
         private const val STALE = 15 * 60 * 1000L
