@@ -385,8 +385,9 @@ class AppsActivity : Activity() {
         layer.removeAllViews()
         layer.setBackgroundColor(alpha(Color.BLACK, 0.55f))
         val glass = Glass(this, S.f(36f), sheen = true).apply { isClickable = true }
-        // Sheets fade 40 at the top (full after 24 of scrolling) and 56 at the bottom (tv/STYLESHEET.md, Edge fades).
-        val scroll = KeepScroll(this, S.px(8), top = S.px(40), bottom = S.px(56))
+        // Sheets fade 56 at both ends, the top one full after 24 of scrolling (tv/STYLESHEET.md, Edge fades): 40 left
+        // half a line of text readable under the fixed head (seen on the Chromecast).
+        val scroll = KeepScroll(this, S.px(8), top = S.px(56), bottom = S.px(56))
         head = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(S.px(56), S.px(56), S.px(56), S.px(8))

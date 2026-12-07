@@ -89,7 +89,7 @@
     <string name="settings_about">Über diese App</string>
     <string name="fact_version">Version</string>
     <string name="fact_current">%s, aktuell</string>
-    <string name="state_update_ask">Update %s, Android fragt einmal</string>
+    <string name="state_update_ask">Update %s, fragt einmal</string>
     <string name="hint_ask">Diese Fassung hat nicht EsteemWorks installiert, deshalb fragt Android vor ihrem Update einmal nach. Danach aktualisiert EsteemWorks sie von selbst, während der Fernseher ruht.</string>
     <string name="device_choice_line">Welche Fassungen der Apps passen. Wie erkannt stimmt, außer das Gerät wurde für eine andere Art gehalten.</string>
 </resources>
