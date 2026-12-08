@@ -3,6 +3,11 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
+## 0.1.8 (2026-12-08)
+
+- "What's new" opens a page of its own, and the remote reads a long text there to its end: Down moves on by a screen less one line, so no line is skipped, and leaves at the end
+- Kit piece `ReadingPane` version 1
+
 ## 0.1.7 (2026-12-07)
 
 - Updates install on their own: the manager checks every 6 hours, also after a restart of the TV, and installs while the TV rests, never into the app in use. While the manager is open, the other apps' updates go at once

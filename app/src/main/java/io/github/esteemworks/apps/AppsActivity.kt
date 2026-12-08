@@ -18,6 +18,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import io.github.esteemworks.tv.ReadingPane
 
 /**
  * The manager's one screen: the family's apps on this device and those that could be, each with its page as a
@@ -44,7 +45,8 @@ class AppsActivity : Activity() {
     /** What the open sheet shows: an app's id, [SETTINGS], [SETUP], or null when none is open. */
     private var open: String? = null
     private var focusedTile: String? = null
-    private var notesShown = false
+    /** The open page of text, when the sheet is one (an app's notes). */
+    private var pane: ReadingPane? = null
 
     /** The app whose installation waits for Android's permission to install, and whether it was a reinstall. */
     private var waiting: String? = null
@@ -127,7 +129,10 @@ class AppsActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (open == DEVICE) backToSettings() else if (open != null) closeSheet() else @Suppress("DEPRECATION") super.onBackPressed()
+        val now = open
+        if (now == DEVICE) backToSettings()
+        else if (now != null && now.startsWith(NOTES)) backToApp(now.removePrefix(NOTES))
+        else if (now != null) closeSheet() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
     // The data
@@ -380,27 +385,45 @@ class AppsActivity : Activity() {
 
     // The sheet from the right
 
-    private fun openSheet(what: String): LinearLayout {
+    /**
+     * A sheet with a fixed head and a list under it. With [reading] the list is text one reads: it lies in a reading
+     * pane (kit piece, tv/STYLESHEET.md, "Reading pane"), which the remote reads to its end step by step.
+     */
+    private fun openSheet(what: String, reading: Boolean = false): LinearLayout {
         sheetFollow.clear()
         layer.removeAllViews()
         layer.setBackgroundColor(alpha(Color.BLACK, 0.55f))
         val glass = Glass(this, S.f(36f), sheen = true).apply { isClickable = true }
-        // Sheets fade 56 at both ends, the top one full after 24 of scrolling (tv/STYLESHEET.md, Edge fades): 40 left
-        // half a line of text readable under the fixed head (seen on the Chromecast).
-        val scroll = KeepScroll(this, S.px(8), top = S.px(56), bottom = S.px(56))
         head = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(S.px(56), S.px(56), S.px(56), S.px(8))
         }
-        sheet = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(S.px(56), S.px(16), S.px(56), S.px(56))
+        val scroll: ScrollView
+        val scrollParams = LinearLayout.LayoutParams(-1, 0, 1f)
+        if (reading) {
+            // The pane's plate stands 28 inside the glass, its text in line with the head's and clear of the track
+            // (22 in, 4 wide) at its end.
+            scroll = ReadingPane(this).scale(S.f(1f))
+            scrollParams.setMargins(S.px(28), S.px(8), S.px(28), S.px(28))
+            sheet = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(S.px(28), S.px(28), S.px(56), S.px(28))
+            }
+        } else {
+            // Sheets fade 56 at both ends, the top one full after 24 of scrolling (tv/STYLESHEET.md, Edge fades): 40
+            // left half a line of text readable under the fixed head (seen on the Chromecast).
+            scroll = KeepScroll(this, S.px(8), top = S.px(56), bottom = S.px(56))
+            sheet = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(S.px(56), S.px(16), S.px(56), S.px(56))
+            }
         }
+        pane = scroll as? ReadingPane
         scroll.addView(sheet)
         glass.addView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(head, LinearLayout.LayoutParams(-1, -2))
-            addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(scroll, scrollParams)
         }, FrameLayout.LayoutParams(-1, -1))
         layer.addView(glass, FrameLayout.LayoutParams(S.px(880), -1, Gravity.END).apply {
             topMargin = S.px(24); bottomMargin = S.px(24); rightMargin = S.px(24)
@@ -414,7 +437,7 @@ class AppsActivity : Activity() {
     private fun closeSheet() {
         open = null
         sheetFollow.clear()
-        notesShown = false
+        pane = null
         layer.visibility = View.GONE
         layer.removeAllViews()
         content.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
@@ -425,10 +448,15 @@ class AppsActivity : Activity() {
     private fun reopen() {
         val what = open ?: return
         val focusedRow = sheet.findFocus()?.tag as? String
-        when (what) {
-            SETTINGS -> showSettings()
-            DEVICE -> showDevice()
-            SETUP -> return
+        when {
+            what == SETTINGS -> showSettings()
+            what == DEVICE -> showDevice()
+            what == SETUP -> return
+            // The text stays where it was read to.
+            what.startsWith(NOTES) -> {
+                val id = what.removePrefix(NOTES)
+                if (entries.any { it.app.id == id }) showNotes(id, pane?.scrollY ?: 0, pane?.hasFocus() == true) else closeSheet()
+            }
             else -> if (entries.any { it.app.id == what }) showApp(what) else closeSheet()
         }
         focusedRow?.let { sheet.findViewWithTag<View>(it)?.requestFocus() }
@@ -509,9 +537,7 @@ class AppsActivity : Activity() {
     private fun showApp(id: String) {
         val entry = entries.firstOrNull { it.app.id == id } ?: return
         focusedTile = id
-        val keepNotes = notesShown && open == id
         openSheet(id)
-        notesShown = keepNotes
         sheet.addView(banner(entry, 384), LinearLayout.LayoutParams(S.px(384), S.px(216)).apply { bottomMargin = S.px(32) })
         heading(entry.app.name.get(), entry.app.summary.get())
         when (entry.state) {
@@ -564,18 +590,9 @@ class AppsActivity : Activity() {
             }
         }
         row("source", { getString(R.string.action_source) }, { entry.app.sourceUrl.removePrefix("https://") }, top) { browse(entry.app.sourceUrl) }
-        row("notes", { getString(R.string.action_notes) }, { entry.release?.released?.ifBlank { null } }) {
-            notesShown = !notesShown
-            showApp(id)
-            sheet.findViewWithTag<View>("row:notes")?.requestFocus()
-        }
-        if (notesShown) {
-            val notes = entry.release?.notes?.get()?.ifBlank { null } ?: getString(R.string.no_notes)
-            sheet.addView(label(this, notes, 24, Look.TEXT_SOFT, 500).apply {
-                setLineSpacing(0f, 1.3f)
-                setPadding(S.px(28), S.px(8), S.px(28), S.px(8))
-            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = S.px(8) })
-        }
+        // The notes are a page of their own: in the list they made it a page of text the remote could not read to
+        // its end (Leon, 08.12.2026).
+        row("notes", { getString(R.string.action_notes) }, { entry.release?.released?.ifBlank { null } }) { showNotes(id) }
         facts(getString(R.string.facts_title), listOfNotNull(
             entry.installedVersion?.let { getString(R.string.fact_installed) to it },
             entry.release?.version?.let {
@@ -584,6 +601,40 @@ class AppsActivity : Activity() {
             getString(R.string.fact_device) to Device.describe(this),
         ))
         (sheet.findViewWithTag<View>("row:primary") ?: sheet.findViewWithTag("row:open") ?: sheet.findViewWithTag("row:notes"))?.requestFocus()
+    }
+
+    /**
+     * What's new in an app's release, a page of text: the reading pane takes the focus while the text is longer than
+     * its window and the remote reads it to its end; Back leads to the app's page.
+     */
+    private fun showNotes(id: String, at: Int = 0, focus: Boolean = true) {
+        val entry = find(id) ?: return
+        focusedTile = id
+        openSheet(NOTES + id, reading = true)
+        val release = entry.release
+        heading(getString(R.string.action_notes), listOfNotNull(entry.app.name.get(), release?.version, release?.released?.ifBlank { null }).joinToString(" · "))
+        val notes = release?.notes?.get()?.ifBlank { null } ?: getString(R.string.no_notes)
+        sheet.addView(label(this, notes, 26, Look.TEXT, 500).apply { setLineSpacing(0f, 1.35f) }, LinearLayout.LayoutParams(-1, -2))
+        val reader = pane ?: return
+        reader.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, orr: Int, ob: Int) {
+                reader.removeOnLayoutChangeListener(this)
+                reader.post {
+                    if (at > 0) reader.scrollTo(0, at)
+                    if (focus && reader.canScroll()) {
+                        reader.isFocusable = true
+                        reader.requestFocus()
+                    }
+                }
+            }
+        })
+    }
+
+    /** Back from an app's notes lands on the row they were opened from. */
+    private fun backToApp(id: String) {
+        if (find(id) == null) { closeSheet(); return }
+        showApp(id)
+        sheet.findViewWithTag<View>("row:notes")?.requestFocus()
     }
 
     /** Installs, or asks for Android's permission first with the setup sheet. */
@@ -694,6 +745,8 @@ class AppsActivity : Activity() {
         private const val SETTINGS = "\u0000settings"
         private const val SETUP = "\u0000setup"
         private const val DEVICE = "\u0000device"
+        /** Followed by the app's id: that app's notes. */
+        private const val NOTES = "\u0000notes:"
 
         /** How old the list of apps may be when the manager comes back to the front before it asks again. */
         private const val STALE = 15 * 60 * 1000L
