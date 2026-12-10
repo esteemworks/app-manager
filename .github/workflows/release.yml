@@ -163,3 +163,16 @@ jobs:
           if [[ -f out/EsteemWorks-banner.png ]]; then banner=(out/EsteemWorks-banner.png); fi
           gh release create "v$name" --title "EsteemWorks $name" --notes-file out/NOTES.md \
             "out/EsteemWorks-$name.apk" out/SHA256SUMS.txt out/esteemworks-app.json "${banner[@]}"
+
+      # GitHub starts the catalog's hourly schedule only about twice a day, so a release would wait up to half a day
+      # before a manager sees it (seen 10.12.2026 with Laterna 32.87.28). The organization secret CATALOG_DISPATCH, a
+      # token that may only start workflows in esteemworks.github.io, starts it at once. Without the secret the
+      # release stays as it is and the schedule picks it up later.
+      - name: Update the catalog
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.CATALOG_DISPATCH }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then echo "::notice::No CATALOG_DISPATCH secret, the catalog updates on its schedule"; exit 0; fi
+          gh workflow run catalog.yml -R esteemworks/esteemworks.github.io \
+            || echo "::warning::The catalog could not be started, it updates on its schedule"
