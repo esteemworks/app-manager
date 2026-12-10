@@ -167,9 +167,9 @@ jobs:
       # GitHub starts the catalog's hourly schedule only about twice a day, so a release would wait up to half a day
       # before a manager sees it (seen 10.12.2026 with Laterna 32.87.28). The organization secret CATALOG_DISPATCH, a
       # token that may only start workflows in esteemworks.github.io, starts it at once. Without the secret the
-      # release stays as it is and the schedule picks it up later.
+      # release stays as it is and the schedule picks it up later. A test run started by hand starts it too: the catalog
+      # only commits when something changed, and the run shows whether the token still works.
       - name: Update the catalog
-        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ secrets.CATALOG_DISPATCH }}
         run: |
