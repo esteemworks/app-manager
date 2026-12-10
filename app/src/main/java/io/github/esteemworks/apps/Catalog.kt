@@ -119,7 +119,9 @@ object CatalogStore {
 
     /** Network; call off the main thread. Returns the fresh catalog, or null with the cached one left as it was. */
     fun refresh(context: Context): Catalog? {
-        val text = runCatching { get(Catalog.URL) }.getOrNull()
+        // GitHub Pages keeps the catalog for 10 minutes in its cache: a release would wait that long after a check.
+        // A changing query asks the server itself; it carries nothing but the time.
+        val text = runCatching { get(Catalog.URL + "?at=" + System.currentTimeMillis() / 1000) }.getOrNull()
         val catalog = text?.let { runCatching { Catalog.parse(it) }.getOrNull() } ?: return sample(context)
         file(context).writeText(text)
         Prefs(context).lastCheck = System.currentTimeMillis()

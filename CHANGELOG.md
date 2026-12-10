@@ -3,6 +3,10 @@
 What changed for the user, newest first. The release workflow takes the section of a version as the notes of its
 release and of its `esteemworks-app.json`.
 
+## 0.1.9 (2026-12-10)
+
+- A check, by hand or on its own, reads the catalog from the server, not from GitHub's cache of up to 10 minutes: a new release shows at once
+
 ## 0.1.8 (2026-12-08)
 
 - "What's new" opens a page of its own, and the remote reads a long text there to its end: Down moves on by a screen less one line, so no line is skipped, and leaves at the end
